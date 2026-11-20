@@ -1,0 +1,82 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { BarChart3, Factory, FileText, Flag, Globe2, LayoutDashboard, RefreshCw, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+import { useGoes, useRefresh } from "@/lib/goes/use-goes";
+import { monthLong, type CnFilter } from "@/lib/goes/engine";
+import { fmtDate } from "@/lib/goes/format";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+
+const NAV = [
+  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/origins", label: "EU Imports by Origin", icon: Globe2 },
+  { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
+  { to: "/italy", label: "Italy Import Analysis", icon: Flag },
+  { to: "/country", label: "Country Detail", icon: Factory },
+  { to: "/validation", label: "Data Validation", icon: ShieldCheck },
+  { to: "/report", label: "Monthly Report Generator", icon: FileText },
+] as const;
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { data, end, filters } = useGoes();
+  const { refresh, busy } = useRefresh();
+  const months = data ? [...data.periods].reverse() : [];
+  return (
+    <div className="flex min-h-screen bg-muted/40">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
+        <div className="border-b border-sidebar-border px-5 py-5">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">Eurostat Comext</div>
+          <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
+        </div>
+        <nav className="flex-1 space-y-0.5 p-3">
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
+              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm opacity-80 hover:bg-sidebar-accent hover:opacity-100"
+              activeProps={{ className: "bg-sidebar-accent !opacity-100 font-medium" }}>
+              <Icon className="h-4 w-4" /> {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="border-t border-sidebar-border p-4 text-[11px] leading-relaxed opacity-70">
+          Imports only · CN 72251100 + 72261100<br />Dataset DS-045409
+        </div>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background/95 px-6 py-3 backdrop-blur">
+          <nav className="flex gap-2 overflow-x-auto lg:hidden">
+            {NAV.map(({ to, label }) => <Link key={to} to={to} className="whitespace-nowrap text-xs text-muted-foreground" activeProps={{ className: "text-primary font-medium" }}>{label}</Link>)}
+          </nav>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Reporting month</span>
+            <Select value={end ?? ""} onValueChange={(v) => filters.setMonth(v)}>
+              <SelectTrigger className="h-8 w-36"><SelectValue placeholder="Loading…" /></SelectTrigger>
+              <SelectContent>{months.map((m) => <SelectItem key={m} value={m}>{monthLong(m)}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">CN code</span>
+            <Select value={filters.cn} onValueChange={(v) => filters.setCn(v as CnFilter)}>
+              <SelectTrigger className="h-8 w-52"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Both codes combined</SelectItem>
+                <SelectItem value="72251100">72251100 (≥ 600 mm)</SelectItem>
+                <SelectItem value="72261100">72261100 (&lt; 600 mm)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
+            {data && <span>Eurostat update {fmtDate(data.eurostatUpdated)} · extracted {fmtDate(data.extractedAt)}</span>}
+            <Button size="sm" variant="outline" disabled={busy} onClick={async () => {
+              try { const d = await refresh(); toast.success(`Eurostat data refreshed – latest month ${monthLong(d.latestPeriod)}`); }
+              catch (e) { toast.error(`Refresh failed: ${(e as Error).message}`); }
+            }}>
+              <RefreshCw className={`mr-1 h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> Refresh Eurostat Data
+            </Button>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">{children}</main>
+      </div>
+    </div>
+  );
+}

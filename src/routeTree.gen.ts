@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChinaRouteImport } from './routes/china'
+import { Route as CountryRouteImport } from './routes/country'
+import { Route as ItalyRouteImport } from './routes/italy'
+import { Route as OriginsRouteImport } from './routes/origins'
+import { Route as ReportRouteImport } from './routes/report'
+import { Route as ValidationRouteImport } from './routes/validation'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChinaRoute = ChinaRouteImport.update({
+  id: '/china',
+  path: '/china',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CountryRoute = CountryRouteImport.update({
+  id: '/country',
+  path: '/country',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItalyRoute = ItalyRouteImport.update({
+  id: '/italy',
+  path: '/italy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OriginsRoute = OriginsRouteImport.update({
+  id: '/origins',
+  path: '/origins',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportRoute = ReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ValidationRoute = ValidationRouteImport.update({
+  id: '/validation',
+  path: '/validation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/china': typeof ChinaRoute
+  '/country': typeof CountryRoute
+  '/italy': typeof ItalyRoute
+  '/origins': typeof OriginsRoute
+  '/report': typeof ReportRoute
+  '/validation': typeof ValidationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/china': typeof ChinaRoute
+  '/country': typeof CountryRoute
+  '/italy': typeof ItalyRoute
+  '/origins': typeof OriginsRoute
+  '/report': typeof ReportRoute
+  '/validation': typeof ValidationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/china': typeof ChinaRoute
+  '/country': typeof CountryRoute
+  '/italy': typeof ItalyRoute
+  '/origins': typeof OriginsRoute
+  '/report': typeof ReportRoute
+  '/validation': typeof ValidationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/china'
+    | '/country'
+    | '/italy'
+    | '/origins'
+    | '/report'
+    | '/validation'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/china'
+    | '/country'
+    | '/italy'
+    | '/origins'
+    | '/report'
+    | '/validation'
+  id:
+    | '__root__'
+    | '/'
+    | '/china'
+    | '/country'
+    | '/italy'
+    | '/origins'
+    | '/report'
+    | '/validation'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChinaRoute: typeof ChinaRoute
+  CountryRoute: typeof CountryRoute
+  ItalyRoute: typeof ItalyRoute
+  OriginsRoute: typeof OriginsRoute
+  ReportRoute: typeof ReportRoute
+  ValidationRoute: typeof ValidationRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/china': {
+      id: '/china'
+      path: '/china'
+      fullPath: '/china'
+      preLoaderRoute: typeof ChinaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/country': {
+      id: '/country'
+      path: '/country'
+      fullPath: '/country'
+      preLoaderRoute: typeof CountryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/italy': {
+      id: '/italy'
+      path: '/italy'
+      fullPath: '/italy'
+      preLoaderRoute: typeof ItalyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/origins': {
+      id: '/origins'
+      path: '/origins'
+      fullPath: '/origins'
+      preLoaderRoute: typeof OriginsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/report': {
+      id: '/report'
+      path: '/report'
+      fullPath: '/report'
+      preLoaderRoute: typeof ReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/validation': {
+      id: '/validation'
+      path: '/validation'
+      fullPath: '/validation'
+      preLoaderRoute: typeof ValidationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChinaRoute: ChinaRoute,
+  CountryRoute: CountryRoute,
+  ItalyRoute: ItalyRoute,
+  OriginsRoute: OriginsRoute,
+  ReportRoute: ReportRoute,
+  ValidationRoute: ValidationRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
