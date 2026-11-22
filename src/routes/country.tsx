@@ -19,7 +19,7 @@ export const Route = createFileRoute("/country")({
 function Country() {
   const [origin, setOrigin] = useState<string>("CN");
   const [dest, setDest] = useState<string>("EU");
-  const [view, setView] = useState<"monthly" | "annual">("monthly");
+  const [view, setView] = useState<"series" | "monthly" | "annual">("series");
   return (
     <>
       <PageHeader title="Country Detail" description="Quantity and price for one origin into one destination: net mass (t), statistical value (EUR) and weighted unit value (EUR/t)." />
@@ -32,7 +32,8 @@ function Country() {
           <Select value={dest} onValueChange={setDest}><SelectTrigger className="h-8 w-44"><SelectValue /></SelectTrigger>
             <SelectContent>{["EU", ...EU_MEMBERS].map((p) => <SelectItem key={p} value={p}>{flag(p)} {COUNTRY_NAMES[p]}</SelectItem>)}</SelectContent></Select>
         </label>
-        <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as "monthly" | "annual")} variant="outline" size="sm">
+        <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as "series" | "monthly" | "annual")} variant="outline" size="sm">
+          <ToggleGroupItem value="series">Yearly ÷ 12 + Monthly</ToggleGroupItem>
           <ToggleGroupItem value="monthly">Monthly</ToggleGroupItem>
           <ToggleGroupItem value="annual">Annual</ToggleGroupItem>
         </ToggleGroup>
@@ -42,7 +43,9 @@ function Country() {
           const s = e.stats(dest, origin, end);
           const scope = dest === "EU" ? "into the EU" : `into ${COUNTRY_NAMES[dest]}`;
           const h = headline(origin === EXTRA_EU ? "total GOES" : origin === OTHER ? "other-origin" : (COUNTRY_NAMES[origin] ?? origin), scope, s);
-          const pts: Point[] = view === "monthly" ? e.monthly(dest, origin, end, 25) : e.annual(dest, origin, end);
+          const yearly = e.annual(dest, origin, end);
+          const yearAvg = new Map(yearly.map((y) => [y.period, y.tonnes]));
+          const pts: Point[] = view === "series" ? e.series(dest, origin, end) : view === "monthly" ? e.monthly(dest, origin, end, 25) : yearly;
           return (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -53,15 +56,15 @@ function Country() {
               </div>
               <div className="rounded-md border bg-card p-6">
                 <h2 className="text-lg font-semibold text-headline">{h.headline}</h2>
-                <ComboChart data={pts} labels={view === "annual"} />
+                <ComboChart data={pts} labels={view !== "monthly"} />
               </div>
               <div className="rounded-md border bg-card">
                 <Table>
-                  <TableHeader><TableRow><TableHead>Period</TableHead><TableHead className="text-right">Quantity (t)</TableHead><TableHead className="text-right">Monthly equiv. (t)</TableHead><TableHead className="text-right">Statistical value (EUR)</TableHead><TableHead className="text-right">Unit value (EUR/t)</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Period</TableHead><TableHead className="text-right">Quantity (t)</TableHead><TableHead className="text-right">Yearly ÷ 12 (t/mo)</TableHead><TableHead className="text-right">Statistical value (EUR)</TableHead><TableHead className="text-right">Unit value (EUR/t)</TableHead></TableRow></TableHeader>
                   <TableBody className="tabular">
                     {[...pts].reverse().map((p) => (
                       <TableRow key={p.period}><TableCell>{p.kind === "month" ? monthLong(p.period) : p.label}</TableCell>
-                        <TableCell className="text-right">{fmtNum(p.kind === "year" ? (p.annualTonnes ?? null) : p.tonnes, 1)}</TableCell><TableCell className="text-right">{fmtNum(p.tonnes, 1)}</TableCell><TableCell className="text-right">{fmtNum(p.eur)}</TableCell><TableCell className="text-right">{p.uv == null ? "unavailable" : fmtNum(p.uv)}</TableCell></TableRow>
+                        <TableCell className="text-right">{fmtNum(p.kind === "year" ? (p.annualTonnes ?? null) : p.tonnes, 1)}</TableCell><TableCell className="text-right">{fmtNum(p.kind === "year" ? p.tonnes : (yearAvg.get(p.period.slice(0, 4)) ?? null), 1)}</TableCell><TableCell className="text-right">{fmtNum(p.eur)}</TableCell><TableCell className="text-right">{p.uv == null ? "unavailable" : fmtNum(p.uv)}</TableCell></TableRow>
                     ))}
                   </TableBody>
                 </Table>
