@@ -8,6 +8,13 @@
       "when": 1795254728154,
       "tag": "0000_create_goes_database_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795337671178,
+      "tag": "0001_quota_utilization",
+      "breakpoints": true
     }
   ]
 }

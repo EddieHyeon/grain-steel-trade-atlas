@@ -347,6 +347,140 @@ export type Database = {
         }
         Relationships: []
       }
+      quota_allocations: {
+        Row: {
+          created_at: string
+          hs_cn_code: string
+          id: string
+          initial_quota_tonnes: number
+          order_number: string
+          origin_country: string
+          product_type: string
+          quota_end_date: string
+          quota_start_date: string
+          sort_order: number
+          source_url: string
+        }
+        Insert: {
+          created_at?: string
+          hs_cn_code: string
+          id?: string
+          initial_quota_tonnes: number
+          order_number: string
+          origin_country: string
+          product_type: string
+          quota_end_date?: string
+          quota_start_date?: string
+          sort_order?: number
+          source_url: string
+        }
+        Update: {
+          created_at?: string
+          hs_cn_code?: string
+          id?: string
+          initial_quota_tonnes?: number
+          order_number?: string
+          origin_country?: string
+          product_type?: string
+          quota_end_date?: string
+          quota_start_date?: string
+          sort_order?: number
+          source_url?: string
+        }
+        Relationships: []
+      }
+      quota_retrieval_logs: {
+        Row: {
+          errors: Json
+          failure_count: number
+          id: string
+          started_at: string
+          success_count: number
+          trigger: string
+        }
+        Insert: {
+          errors?: Json
+          failure_count?: number
+          id?: string
+          started_at?: string
+          success_count?: number
+          trigger: string
+        }
+        Update: {
+          errors?: Json
+          failure_count?: number
+          id?: string
+          started_at?: string
+          success_count?: number
+          trigger?: string
+        }
+        Relationships: []
+      }
+      quota_snapshots: {
+        Row: {
+          allocation_id: string
+          awaiting_allocation_tonnes: number | null
+          critical: boolean | null
+          exhaustion_date: string | null
+          id: string
+          initial_official_tonnes: number | null
+          last_allocation_date: string | null
+          official_update_date: string | null
+          raw_source_data: Json | null
+          remaining_tonnes: number
+          retrieval_timestamp: string
+          snapshot_date: string
+          source_status: string
+          utilization_percentage: number
+          utilized_tonnes: number
+          validation_notes: string[]
+        }
+        Insert: {
+          allocation_id: string
+          awaiting_allocation_tonnes?: number | null
+          critical?: boolean | null
+          exhaustion_date?: string | null
+          id?: string
+          initial_official_tonnes?: number | null
+          last_allocation_date?: string | null
+          official_update_date?: string | null
+          raw_source_data?: Json | null
+          remaining_tonnes: number
+          retrieval_timestamp?: string
+          snapshot_date: string
+          source_status: string
+          utilization_percentage: number
+          utilized_tonnes: number
+          validation_notes?: string[]
+        }
+        Update: {
+          allocation_id?: string
+          awaiting_allocation_tonnes?: number | null
+          critical?: boolean | null
+          exhaustion_date?: string | null
+          id?: string
+          initial_official_tonnes?: number | null
+          last_allocation_date?: string | null
+          official_update_date?: string | null
+          raw_source_data?: Json | null
+          remaining_tonnes?: number
+          retrieval_timestamp?: string
+          snapshot_date?: string
+          source_status?: string
+          utilization_percentage?: number
+          utilized_tonnes?: number
+          validation_notes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quota_snapshots_allocation_id_fkey"
+            columns: ["allocation_id"]
+            isOneToOne: false
+            referencedRelation: "quota_allocations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_history: {
         Row: {
           cn_filter: string
