@@ -4,7 +4,11 @@ import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import { PageHeader, WithData } from "@/components/goes/PageState";
 import { runValidation, type Check } from "@/lib/goes/validation";
 import { COUNTRY_NAMES } from "@/lib/goes/constants";
+import { fmtDate, fmtNum } from "@/lib/goes/format";
+import { monthLong } from "@/lib/goes/engine";
+import { useDatabaseHistory } from "@/lib/goes/use-goes";
 import { pageHead } from "@/lib/goes/meta";
+import type { DatabaseHistory } from "@/lib/goes/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,11 +22,65 @@ export const Route = createFileRoute("/validation")({
 const PAGE = 50;
 
 function ValidationPage() {
+  const { data: history } = useDatabaseHistory();
   return (
     <>
       <PageHeader title="Data Validation" description="Figures are shown exactly as published; nothing is adjusted to force reconciliation. Open a check to inspect the flagged rows." />
-      <WithData>{(e, end) => <Inspector checks={runValidation(e, end)} />}</WithData>
+      <WithData>
+        {(e, end) => (
+          <div className="space-y-8">
+            <Inspector checks={runValidation(e, end, history?.revisions ?? [])} />
+            {history && <ExtractionLogSection history={history} />}
+          </div>
+        )}
+      </WithData>
     </>
+  );
+}
+
+function ExtractionLogSection({ history }: { history: DatabaseHistory }) {
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-3">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight text-headline">Stored Database & Extraction Log</h2>
+          <p className="text-sm text-muted-foreground">Persistent Eurostat snapshots and extraction history shared across your team.</p>
+        </div>
+        <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+          <span>Raw rows: <strong className="text-foreground tabular-nums">{fmtNum(history.counts.raw)}</strong></span>
+          <span>Cleaned rows: <strong className="text-foreground tabular-nums">{fmtNum(history.counts.cleaned)}</strong></span>
+          <span>Monthly summaries: <strong className="text-foreground tabular-nums">{fmtNum(history.counts.summary)}</strong></span>
+        </div>
+      </div>
+      <div className="overflow-x-auto rounded-md border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Extracted at</TableHead>
+              <TableHead>Source</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Latest month</TableHead>
+              <TableHead>Eurostat update</TableHead>
+              <TableHead className="text-right">Rows saved</TableHead>
+              <TableHead className="text-right">Revisions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {history.refreshes.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell className="whitespace-nowrap tabular-nums">{fmtDate(r.completedAt ?? r.startedAt)}</TableCell>
+                <TableCell className="capitalize">{r.triggerSource}</TableCell>
+                <TableCell><Badge variant={r.status === "error" ? "destructive" : r.status === "success" ? "secondary" : "outline"}>{r.status}</Badge></TableCell>
+                <TableCell>{r.latestPeriod ? monthLong(r.latestPeriod) : "—"}</TableCell>
+                <TableCell className="whitespace-nowrap">{fmtDate(r.eurostatUpdated)}</TableCell>
+                <TableCell className="text-right tabular-nums">{fmtNum(r.cleanedRowsCount)}</TableCell>
+                <TableCell className="text-right tabular-nums">{fmtNum(r.revisionsCount)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </section>
   );
 }
 

@@ -1,7 +1,7 @@
 import { BLUE, CHINA_DESTS, COUNTRY_NAMES, DEST_COLORS, EXTRA_EU, NAVY, ORIGINS, OTHER, RED, EU_MEMBERS } from "./constants";
 import { type Engine, SLIDES, type SlideDef, slideHeadline, monthLong, toTonnes, unitValue } from "./engine";
 import { runValidation } from "./validation";
-import { getRevisions } from "./use-goes";
+import type { RevisionRecord } from "./types";
 
 const SOURCE = "Source: Eurostat Comext DS-045409 · CN 72251100 + 72261100 · Imports only";
 export const fileBase = (end: string) => `EU_GOES_Import_Report_${end.slice(0, 4)}_${end.slice(5, 7)}`;
@@ -130,7 +130,7 @@ function drawCombo(doc: import("jspdf").jsPDF, b: { x: number; y: number; w: num
 }
 
 // ---------------- Excel ----------------
-export async function buildXlsx(e: Engine, end: string): Promise<Blob> {
+export async function buildXlsx(e: Engine, end: string, revisions: RevisionRecord[] = []): Promise<Blob> {
   const XLSX = await import("xlsx");
   const ts = e.ds.extractedAt;
   const wb = XLSX.utils.book_new();
@@ -144,8 +144,8 @@ export async function buildXlsx(e: Engine, end: string): Promise<Blob> {
   add("Italy_Total_Imports", e.series("IT", EXTRA_EU, end).map((p) => ({ period: p.label, tonnes: p.tonnes, value_eur: p.eur, unit_value_eur_t: p.uv })));
   add("Italy_Imports_By_Origin", pRows("IT").filter((r) => r.origin_code !== EXTRA_EU));
   add("Monthly_Unit_Values", e.ds.periods.filter((p) => p <= end).map((per) => Object.fromEntries([["period", per], ...origins.map((p) => { const c = e.cell("EU", p, per); return [COUNTRY_NAMES[p]!, unitValue(c?.eur ?? null, c?.kg ?? null)]; })])));
-  add("Data_Validation", runValidation(e, end).map((c) => ({ check: c.name, status: c.status, detail: c.detail, rows_flagged: c.rows.length })));
-  add("Historical_Revisions", getRevisions().map((r) => ({ detected_at: r.at, key: r.key, field: r.field, before: r.before, after: r.after })));
+  add("Data_Validation", runValidation(e, end, revisions).map((c) => ({ check: c.name, status: c.status, detail: c.detail, rows_flagged: c.rows.length })));
+  add("Historical_Revisions", revisions.map((r) => ({ detected_at: r.detectedAt, reporter: r.reporter, partner: r.partner, product: r.product, period: r.period, field: r.field, before: r.before, after: r.after })));
   void EU_MEMBERS;
   const out = XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
   return new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });

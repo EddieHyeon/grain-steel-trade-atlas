@@ -68,8 +68,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
             {data && <span>Eurostat update {fmtDate(data.eurostatUpdated)} · extracted {fmtDate(data.extractedAt)}</span>}
             <Button size="sm" variant="outline" disabled={busy} onClick={async () => {
-              try { const d = await refresh(); toast.success(`Eurostat data refreshed – latest month ${monthLong(d.latestPeriod)}`); }
-              catch (e) { toast.error(`Refresh failed: ${(e as Error).message}`); }
+              try {
+                const { dataset, revisionsCount } = await refresh();
+                const revNote = revisionsCount > 0 ? ` · ${revisionsCount} historical revision${revisionsCount === 1 ? "" : "s"} logged` : "";
+                toast.success(`Eurostat data saved – latest month ${monthLong(dataset.latestPeriod)}${revNote}`);
+              } catch (e) { toast.error(`Refresh failed: ${(e as Error).message}`); }
             }}>
               <RefreshCw className={`mr-1 h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> Refresh Eurostat Data
             </Button>

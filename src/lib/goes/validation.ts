@@ -1,9 +1,10 @@
 import { EU_MEMBERS, EXTRA_EU, ORIGINS, OTHER } from "./constants";
 import { type Engine, shiftMonth } from "./engine";
+import type { RevisionRecord } from "./types";
 
 export interface Check { name: string; status: "ok" | "warn" | "info"; detail: string; columns: string[]; rows: string[][] }
 
-export function runValidation(e: Engine, end: string): Check[] {
+export function runValidation(e: Engine, end: string, revisions: RevisionRecord[] = []): Check[] {
   const ds = e.ds;
   const periods = ds.periods.filter((p) => p <= end);
   const checks: Check[] = [];
@@ -52,6 +53,26 @@ export function runValidation(e: Engine, end: string): Check[] {
     if (t != null && pr != null && pr > 50_000) { const ch = (t / pr - 1) * 100; if (Math.abs(ch) > 100) unusual.push([p, end, (pr / 1000).toFixed(0), (t / 1000).toFixed(0), ch.toFixed(0) + "%"]); }
   }
   checks.push({ name: "Unusual monthly changes (EU-27, > ±100%)", columns: ["Origin","Month","Previous month (t)","Reporting month (t)","Change"], status: unusual.length ? "warn" : "ok", detail: `${unusual.length} origins with month-on-month change above ±100% in the reporting month.`, rows: unusual });
+
+  // Historical revisions persisted across Eurostat refreshes
+  checks.push({
+    name: "Historical revisions",
+    columns: ["Detected at", "Reporter", "Partner", "CN code", "Month", "Field", "Before", "After"],
+    status: revisions.length ? "info" : "ok",
+    detail: revisions.length
+      ? `${revisions.length} historical quantity or value changes detected across saved Eurostat refreshes.`
+      : "No historical Eurostat revisions recorded yet. Future refreshes will log any changes to previously published months.",
+    rows: revisions.map((r) => [
+      r.detectedAt.slice(0, 16).replace("T", " "),
+      r.reporter,
+      r.partner,
+      r.product,
+      r.period,
+      r.field === "kg" ? "Net mass (kg)" : "Value (EUR)",
+      String(r.before),
+      String(r.after),
+    ]),
+  });
   void EU_MEMBERS;
   return checks;
 }
