@@ -30,14 +30,14 @@ export async function buildPptx(e: Engine, end: string): Promise<Blob> {
       const labels = d.pts.map((p) => p.label);
       sl.addChart(
         [
-          { type: pptx.ChartType.bar, data: [{ name: "Import volume (t)", labels, values: d.pts.map((p) => (p.tonnes == null ? null : Math.round(p.tonnes))) as number[] }], options: { barDir: "col", chartColors: [NAVY], barGapWidthPct: 60 } },
+          { type: pptx.ChartType.bar, data: [{ name: "Import volume (t/month)", labels, values: d.pts.map((p) => (p.tonnes == null ? null : Math.round(p.tonnes))) as number[] }], options: { barDir: "col", chartColors: [NAVY], barGapWidthPct: 60 } },
           { type: pptx.ChartType.line, data: [{ name: "Import unit value (EUR/t)", labels, values: d.pts.map((p) => (p.uv == null ? null : Math.round(p.uv))) as number[] }], options: { chartColors: [RED], lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 6, secondaryValAxis: true, secondaryCatAxis: true } },
         ],
         {
           ...chartPos, showLegend: true, legendPos: "b", legendFontSize: 10, displayBlanksAs: "gap",
           showValue: true, dataLabelFontSize: 8, dataLabelFormatCode: "#,##0", dataLabelPosition: "outEnd",
           valAxes: [
-            { showValAxisTitle: true, valAxisTitle: "Import volume (t)", valAxisLabelFormatCode: "#,##0", valGridLine: { color: "E5E7EB", size: 0.5 } },
+            { showValAxisTitle: true, valAxisTitle: "Import volume (t/month)", valAxisLabelFormatCode: "#,##0", valGridLine: { color: "E5E7EB", size: 0.5 } },
             { showValAxisTitle: true, valAxisTitle: "Unit value (EUR/t)", valAxisLabelFormatCode: "#,##0", valGridLine: { style: "none" } },
           ],
           catAxes: [{ catAxisLabelFontSize: 9 }, { catAxisHidden: true }],
@@ -55,7 +55,7 @@ export async function buildPptx(e: Engine, end: string): Promise<Blob> {
         {
           ...chartPos, showLegend: true, legendPos: "b", legendFontSize: 9, displayBlanksAs: "gap",
           valAxes: [
-            { showValAxisTitle: true, valAxisTitle: "Import volume (t)", valAxisLabelFormatCode: "#,##0", valGridLine: { color: "E5E7EB", size: 0.5 } },
+            { showValAxisTitle: true, valAxisTitle: "Import volume (t/month)", valAxisLabelFormatCode: "#,##0", valGridLine: { color: "E5E7EB", size: 0.5 } },
             { showValAxisTitle: true, valAxisTitle: "Italy share (%)", valAxisMinVal: 0, valAxisMaxVal: 100, valGridLine: { style: "none" } },
           ],
           catAxes: [{ catAxisLabelFontSize: 9 }, { catAxisHidden: true }],
@@ -85,8 +85,8 @@ export async function buildPdf(e: Engine, end: string): Promise<Blob> {
     doc.text(`Reporting period to ${monthLong(end)}`, W - 10, 30, { align: "right" });
     const box = { x: 28, y: 36, w: W - 56, h: 108 };
     const d = slideData(e, s, end);
-    if (d.kind === "combo") drawCombo(doc, box, d.pts.map((p) => ({ label: p.label, bars: [p.tonnes ?? 0], barNull: p.tonnes == null, line: p.uv })), [NAVY], "Import volume (t)", "Unit value (EUR/t)", true);
-    else drawCombo(doc, box, d.rows.map((r) => ({ label: String(r["label"]), bars: [...CHINA_DESTS, OTHER].map((k) => (r[k] as number | null) ?? 0), barNull: false, line: r["italyShare"] as number | null })), [...CHINA_DESTS, OTHER].map((k) => DEST_COLORS[k]!), "Import volume (t)", "Italy share (%)", false, 100);
+    if (d.kind === "combo") drawCombo(doc, box, d.pts.map((p) => ({ label: p.label, bars: [p.tonnes ?? 0], barNull: p.tonnes == null, line: p.uv })), [NAVY], "Import volume (t/month)", "Unit value (EUR/t)", true);
+    else drawCombo(doc, box, d.rows.map((r) => ({ label: String(r["label"]), bars: [...CHINA_DESTS, OTHER].map((k) => (r[k] as number | null) ?? 0), barNull: false, line: r["italyShare"] as number | null })), [...CHINA_DESTS, OTHER].map((k) => DEST_COLORS[k]!), "Import volume (t/month)", "Italy share (%)", false, 100);
     doc.setFontSize(9); doc.setTextColor(51);
     h.facts.forEach((f, j) => doc.text(`• ${f}`, 10 + (j % 2) * ((W - 20) / 2), 160 + Math.floor(j / 2) * 6));
     doc.setFontSize(7); doc.setTextColor(136);
@@ -138,10 +138,10 @@ export async function buildXlsx(e: Engine, end: string, revisions: RevisionRecor
   add("Raw_Eurostat_Import_Data", e.ds.obs.map((o) => ({ dataset: "DS-045409", freq: "M", flow: "1 (IMPORT)", reporter: o.reporter, partner: o.partner, product: o.product, time: o.period, QUANTITY_IN_100KG: o.kg == null ? null : o.kg / 100, VALUE_IN_EUROS: o.eur, extracted_at: ts })));
   add("Cleaned_Import_Data", e.ds.obs.map((o) => ({ reporter: o.reporter, partner: o.partner, product: o.product, period: o.period, net_mass_kg: o.kg, tonnes: toTonnes(o.kg), value_eur: o.eur, unit_value_eur_t: unitValue(o.eur, o.kg), extracted_at: ts })));
   const origins = [...ORIGINS, OTHER, EXTRA_EU];
-  const pRows = (rep: string) => origins.flatMap((p) => e.series(rep, p, end).map((pt) => ({ reporter: rep, origin: COUNTRY_NAMES[p], origin_code: p, period: pt.label, tonnes: pt.tonnes, value_eur: pt.eur, unit_value_eur_t: pt.uv, share_pct: pt.kind === "month" ? e.share(rep, p, pt.period) : null })));
+  const pRows = (rep: string) => origins.flatMap((p) => e.series(rep, p, end).map((pt) => ({ reporter: rep, origin: COUNTRY_NAMES[p], origin_code: p, period: pt.label, tonnes: pt.kind === "year" ? pt.annualTonnes : pt.tonnes, tonnes_per_month: pt.tonnes, value_eur: pt.eur, unit_value_eur_t: pt.uv, share_pct: pt.kind === "month" ? e.share(rep, p, pt.period) : null })));
   add("EU_Imports_By_Origin", pRows("EU"));
   add("China_EU_Destinations", e.chinaDestinations(end).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k === "label" ? "period" : k === "italyShare" ? "italy_share_pct" : COUNTRY_NAMES[k] ?? (k === OTHER ? "Other EU" : k), v]))));
-  add("Italy_Total_Imports", e.series("IT", EXTRA_EU, end).map((p) => ({ period: p.label, tonnes: p.tonnes, value_eur: p.eur, unit_value_eur_t: p.uv })));
+  add("Italy_Total_Imports", e.series("IT", EXTRA_EU, end).map((p) => ({ period: p.label, tonnes: p.kind === "year" ? p.annualTonnes : p.tonnes, tonnes_per_month: p.tonnes, value_eur: p.eur, unit_value_eur_t: p.uv })));
   add("Italy_Imports_By_Origin", pRows("IT").filter((r) => r.origin_code !== EXTRA_EU));
   add("Monthly_Unit_Values", e.ds.periods.filter((p) => p <= end).map((per) => Object.fromEntries([["period", per], ...origins.map((p) => { const c = e.cell("EU", p, per); return [COUNTRY_NAMES[p]!, unitValue(c?.eur ?? null, c?.kg ?? null)]; })])));
   add("Data_Validation", runValidation(e, end, revisions).map((c) => ({ check: c.name, status: c.status, detail: c.detail, rows_flagged: c.rows.length })));

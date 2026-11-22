@@ -10,6 +10,8 @@ export interface Cell { kg: number | null; eur: number | null }
 export interface Point {
   label: string;
   kind: "year" | "month";
+  /** Year points only: full annual (or YTD) total in tonnes; `tonnes` holds total / 12. */
+  annualTonnes?: number | null;
   period: string; // "2024" or "2025-03"
   tonnes: number | null; // null = no reported observation
   eur: number | null;
@@ -96,7 +98,9 @@ export class Engine {
   annual(reporter: string, partner: string, end: string): Point[] {
     return this.years(end).map((y) => {
       const ps = this.periodsUpTo(end).filter((p) => p.startsWith(String(y)));
-      return this.point(this.yearLabel(y, end), "year", String(y), this.sumCells(reporter, partner, ps));
+      const pt = this.point(this.yearLabel(y, end), "year", String(y), this.sumCells(reporter, partner, ps));
+      // Annual volume is shown as monthly equivalent (always / 12, incl. YTD) so it compares with monthly bars.
+      return { ...pt, annualTonnes: pt.tonnes, tonnes: pt.tonnes == null ? null : pt.tonnes / 12 };
     });
   }
   monthly(reporter: string, partner: string, end: string, n = 13): Point[] {
@@ -137,19 +141,20 @@ export class Engine {
   chinaDestinations(end: string) {
     const listed = CHINA_DESTS as readonly string[];
     const others = EU_MEMBERS.filter((m) => !listed.includes(m));
-    const cols = [...this.years(end).map((y) => ({ label: this.yearLabel(y, end), ps: this.periodsUpTo(end).filter((p) => p.startsWith(String(y))) })),
-      ...Array.from({ length: 13 }, (_, i) => shiftMonth(end, i - 12)).map((p) => ({ label: monthLabel(p), ps: [p] }))];
-    return cols.map(({ label, ps }) => {
+    const cols = [...this.years(end).map((y) => ({ label: this.yearLabel(y, end), ps: this.periodsUpTo(end).filter((p) => p.startsWith(String(y))), div: 12 })),
+      ...Array.from({ length: 13 }, (_, i) => shiftMonth(end, i - 12)).map((p) => ({ label: monthLabel(p), ps: [p], div: 1 }))];
+    return cols.map(({ label, ps, div }) => {
+      const toTonnesD = (kg: number | null) => { const t = toTonnes(kg); return t == null ? null : t / div; };
       const row: Record<string, number | null | string> = { label };
       let total = 0;
       for (const d of listed) {
-        const t = toTonnes(this.sumCells(d, "CN", ps)?.kg ?? null);
+        const t = toTonnesD(this.sumCells(d, "CN", ps)?.kg ?? null);
         row[d] = t; total += t ?? 0;
       }
       let o = 0;
-      for (const m of others) o += toTonnes(this.sumCells(m, "CN", ps)?.kg ?? null) ?? 0;
+      for (const m of others) o += toTonnesD(this.sumCells(m, "CN", ps)?.kg ?? null) ?? 0;
       row[OTHER] = o; total += o;
-      const eu = toTonnes(this.sumCells("EU", "CN", ps)?.kg ?? null);
+      const eu = toTonnesD(this.sumCells("EU", "CN", ps)?.kg ?? null);
       const it = (row["IT"] as number | null) ?? 0;
       row["total"] = total;
       row["italyShare"] = eu ? (it / eu) * 100 : null;

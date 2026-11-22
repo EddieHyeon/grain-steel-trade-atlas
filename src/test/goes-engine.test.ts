@@ -18,8 +18,12 @@ describe("GOES engine", () => {
   it("uses a weighted unit value, not an average of unit values", () => {
     // 4,000,000 EUR / 2,000 t = 2,000 EUR/t (simple avg of 3000 and 1000 would also be 2000; use annual)
     const year = new Engine(ds).annual("EU", "JP", "2025-02")[0]!;
-    expect(year.tonnes).toBe(2500);
+    expect(year.annualTonnes).toBe(2500);
     expect(year.uv).toBe(5_500_000 / 2500);
+  });
+  it("shows yearly quantity divided by 12 (even for YTD) for monthly comparison", () => {
+    const year = new Engine(ds).annual("EU", "JP", "2025-02")[0]!;
+    expect(year.tonnes).toBeCloseTo(2500 / 12);
   });
   it("does not compute unit value without quantity", () => {
     expect(unitValue(100, 0)).toBeNull();
