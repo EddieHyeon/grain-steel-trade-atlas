@@ -31,4 +31,6 @@ use the editor.
 
 ## Architecture Decisions
 
+- **Quota monitoring boundary:** Keep TARIC quotas in a separate module and tables from Eurostat imports; public reads use RLS and a publishable server client, while a bounded server refresh validates fixed official sources before writing snapshots and audit logs. Quota utilization is not customs import volume.
+
 - **Eurostat database persistence & write boundary:** Store raw observations (`eurostat_import_raw`), cleaned observations (`eurostat_import_cleaned`), combined monthly summaries (`monthly_import_summary`), extraction logs (`data_refresh_log`), revision records (`data_revision_log`), and generated report history (`report_history`) in PostgreSQL with public read-only RLS; perform all writes exclusively inside TanStack Start `createServerFn` handlers via `supabaseAdmin` so browser clients cannot alter official statistics or audit logs.

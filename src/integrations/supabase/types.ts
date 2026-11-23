@@ -389,6 +389,27 @@ export type Database = {
         }
         Relationships: []
       }
+      quota_benchmark_settings: {
+        Row: {
+          id: boolean
+          period_end: string
+          period_start: string
+          reference_period_days: number
+        }
+        Insert: {
+          id?: boolean
+          period_end?: string
+          period_start?: string
+          reference_period_days?: number
+        }
+        Update: {
+          id?: boolean
+          period_end?: string
+          period_start?: string
+          reference_period_days?: number
+        }
+        Relationships: []
+      }
       quota_retrieval_logs: {
         Row: {
           errors: Json

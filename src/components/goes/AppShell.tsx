@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { BarChart3, Factory, FileText, Flag, Globe2, LayoutDashboard, RefreshCw, ShieldCheck } from "lucide-react";
+import { BarChart3, Factory, FileText, Flag, Gauge, Globe2, LayoutDashboard, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useGoes, useRefresh } from "@/lib/goes/use-goes";
 import { monthLong, type CnFilter } from "@/lib/goes/engine";
@@ -14,11 +14,13 @@ const NAV = [
   { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
   { to: "/country", label: "Country Detail", icon: Factory },
+  { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
   { to: "/report", label: "Monthly Report Generator", icon: FileText },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const isQuota = useRouterState({ select: (s) => s.location.pathname === "/quota" });
   const { data, end, filters } = useGoes();
   const { refresh, busy } = useRefresh();
   const months = data ? [...data.periods].reverse() : [];
@@ -26,7 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen bg-muted/40">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b border-sidebar-border px-5 py-5">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">Eurostat Comext</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">{isQuota ? "European Commission TARIC" : "Eurostat Comext"}</div>
           <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
         </div>
         <nav className="flex-1 space-y-0.5 p-3">
@@ -39,14 +41,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="border-t border-sidebar-border p-4 text-[11px] leading-relaxed opacity-70">
-          Imports only · CN 72251100 + 72261100<br />Dataset DS-045409
+          {isQuota ? <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</> : <>Imports only · CN 72251100 + 72261100<br />Dataset DS-045409</>}
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background/95 px-6 py-3 backdrop-blur">
-          <nav className="flex gap-2 overflow-x-auto lg:hidden">
+          <nav className="flex w-full gap-2 overflow-x-auto lg:hidden">
             {NAV.map(({ to, label }) => <Link key={to} to={to} className="whitespace-nowrap text-xs text-muted-foreground" activeProps={{ className: "text-primary font-medium" }}>{label}</Link>)}
           </nav>
+          {isQuota ? <div className="text-sm font-medium">EU Tariff Quota Monitor</div> : <>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">Reporting month</span>
             <Select value={end ?? ""} onValueChange={(v) => filters.setMonth(v)}>
@@ -77,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <RefreshCw className={`mr-1 h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> Refresh Eurostat Data
             </Button>
           </div>
+          </>}
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">{children}</main>
       </div>

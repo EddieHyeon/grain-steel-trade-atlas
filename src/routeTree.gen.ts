@@ -14,6 +14,7 @@ import { Route as ChinaRouteImport } from './routes/china'
 import { Route as CountryRouteImport } from './routes/country'
 import { Route as ItalyRouteImport } from './routes/italy'
 import { Route as OriginsRouteImport } from './routes/origins'
+import { Route as QuotaRouteImport } from './routes/quota'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as ValidationRouteImport } from './routes/validation'
 
@@ -42,6 +43,11 @@ const OriginsRoute = OriginsRouteImport.update({
   path: '/origins',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuotaRoute = QuotaRouteImport.update({
+  id: '/quota',
+  path: '/quota',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportRoute = ReportRouteImport.update({
   id: '/report',
   path: '/report',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
   '/origins': typeof OriginsRoute
+  '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
   '/validation': typeof ValidationRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
   '/origins': typeof OriginsRoute
+  '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
   '/validation': typeof ValidationRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
   '/origins': typeof OriginsRoute
+  '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
   '/validation': typeof ValidationRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/country'
     | '/italy'
     | '/origins'
+    | '/quota'
     | '/report'
     | '/validation'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/country'
     | '/italy'
     | '/origins'
+    | '/quota'
     | '/report'
     | '/validation'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/country'
     | '/italy'
     | '/origins'
+    | '/quota'
     | '/report'
     | '/validation'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   CountryRoute: typeof CountryRoute
   ItalyRoute: typeof ItalyRoute
   OriginsRoute: typeof OriginsRoute
+  QuotaRoute: typeof QuotaRoute
   ReportRoute: typeof ReportRoute
   ValidationRoute: typeof ValidationRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OriginsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quota': {
+      id: '/quota'
+      path: '/quota'
+      fullPath: '/quota'
+      preLoaderRoute: typeof QuotaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/report': {
       id: '/report'
       path: '/report'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   CountryRoute: CountryRoute,
   ItalyRoute: ItalyRoute,
   OriginsRoute: OriginsRoute,
+  QuotaRoute: QuotaRoute,
   ReportRoute: ReportRoute,
   ValidationRoute: ValidationRoute,
 }
