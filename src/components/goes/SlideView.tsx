@@ -1,8 +1,10 @@
-import { flag, COUNTRY_NAMES, EXTRA_EU } from "@/lib/goes/constants";
+import { ArrowRight } from "lucide-react";
+import { COUNTRY_NAMES, EXTRA_EU } from "@/lib/goes/constants";
 import { type Engine, type SlideDef, slideHeadline, monthLong } from "@/lib/goes/engine";
 import { fmtDate } from "@/lib/goes/format";
 import { ComboChart } from "./ComboChart";
 import { ChinaDestChart } from "./ChinaDestChart";
+import { CountryFlag } from "./CountryFlag";
 
 export function SlideView({ engine, slide, end }: { engine: Engine; slide: SlideDef; end: string }) {
   const h = slideHeadline(engine, slide, end);
@@ -16,8 +18,12 @@ export function SlideView({ engine, slide, end }: { engine: Engine; slide: Slide
           <h3 className="mt-1 text-lg font-semibold leading-snug text-headline">{h.headline}</h3>
         </div>
         <div className="shrink-0 text-right text-xs text-muted-foreground">
-          <div className="text-2xl leading-none">{slide.partner !== EXTRA_EU ? flag(slide.partner) : "🌐"} <span className="text-muted-foreground">→</span> {flag(slide.reporter)}</div>
-          <div className="mt-1">{origin} → {dest}</div>
+          <div className="inline-flex items-center justify-end gap-2">
+            <CountryFlag code={slide.partner} size="lg" />
+            <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <CountryFlag code={slide.reporter} size="lg" />
+          </div>
+          <div className="mt-1.5">{origin} → {dest}</div>
         </div>
       </div>
       <div className="mt-4">

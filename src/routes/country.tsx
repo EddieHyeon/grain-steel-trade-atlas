@@ -3,7 +3,8 @@ import { useState } from "react";
 import { PageHeader, WithData } from "@/components/goes/PageState";
 import { ComboChart } from "@/components/goes/ComboChart";
 import { Kpi } from "@/components/goes/Kpi";
-import { COUNTRY_NAMES, EU_MEMBERS, EXTRA_EU, ORIGINS, OTHER, flag } from "@/lib/goes/constants";
+import { CountryFlag } from "@/components/goes/CountryFlag";
+import { COUNTRY_NAMES, EU_MEMBERS, EXTRA_EU, ORIGINS, OTHER } from "@/lib/goes/constants";
 import { headline, monthLong, type Point } from "@/lib/goes/engine";
 import { fmtNum, fmtPct } from "@/lib/goes/format";
 import { pageHead } from "@/lib/goes/meta";
@@ -26,11 +27,11 @@ function Country() {
       <div className="mb-6 flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2">Origin
           <Select value={origin} onValueChange={setOrigin}><SelectTrigger className="h-8 w-48"><SelectValue /></SelectTrigger>
-            <SelectContent>{[...ORIGINS, OTHER, EXTRA_EU].map((p) => <SelectItem key={p} value={p}>{COUNTRY_NAMES[p]}</SelectItem>)}</SelectContent></Select>
+            <SelectContent>{[...ORIGINS, OTHER, EXTRA_EU].map((p) => <SelectItem key={p} value={p}><span className="inline-flex items-center gap-2"><CountryFlag code={p} size="sm" /><span>{COUNTRY_NAMES[p]}</span></span></SelectItem>)}</SelectContent></Select>
         </label>
         <label className="flex items-center gap-2">EU destination
           <Select value={dest} onValueChange={setDest}><SelectTrigger className="h-8 w-44"><SelectValue /></SelectTrigger>
-            <SelectContent>{["EU", ...EU_MEMBERS].map((p) => <SelectItem key={p} value={p}>{flag(p)} {COUNTRY_NAMES[p]}</SelectItem>)}</SelectContent></Select>
+            <SelectContent>{["EU", ...EU_MEMBERS].map((p) => <SelectItem key={p} value={p}><span className="inline-flex items-center gap-2"><CountryFlag code={p} size="sm" /><span>{COUNTRY_NAMES[p]}</span></span></SelectItem>)}</SelectContent></Select>
         </label>
         <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as "series" | "monthly" | "annual")} variant="outline" size="sm">
           <ToggleGroupItem value="series">Yearly monthly average + Monthly</ToggleGroupItem>

@@ -3,8 +3,9 @@ import { PageHeader, WithData } from "@/components/goes/PageState";
 import { SlideView } from "@/components/goes/SlideView";
 import { OriginTable } from "@/components/goes/OriginTable";
 import { ComboChart } from "@/components/goes/ComboChart";
+import { CountryFlag } from "@/components/goes/CountryFlag";
 import { SLIDES, slideHeadline } from "@/lib/goes/engine";
-import { COUNTRY_NAMES, flag } from "@/lib/goes/constants";
+import { COUNTRY_NAMES } from "@/lib/goes/constants";
 import { pageHead } from "@/lib/goes/meta";
 
 export const Route = createFileRoute("/origins")({
@@ -27,7 +28,10 @@ function Origins() {
                 const h = slideHeadline(e, { n: 0, kind: "combo", reporter: "EU", partner: p, title: "", subtitle: "", subject: "" }, end);
                 return (
                   <div key={p} className="rounded-md border bg-card p-4">
-                    <div className="text-sm font-semibold">{p !== "OTHER" ? flag(p) : "🌐"} {COUNTRY_NAMES[p]}</div>
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <CountryFlag code={p} size="md" />
+                      <span>{COUNTRY_NAMES[p]}</span>
+                    </div>
                     <p className="mt-1 text-xs text-headline">{h.headline}</p>
                     <ComboChart data={e.series("EU", p, end)} height={240} labels={false} />
                   </div>

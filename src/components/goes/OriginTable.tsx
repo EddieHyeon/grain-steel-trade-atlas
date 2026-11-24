@@ -1,7 +1,8 @@
-import { ORIGINS, OTHER, EXTRA_EU, COUNTRY_NAMES, flag } from "@/lib/goes/constants";
+import { ORIGINS, OTHER, EXTRA_EU, COUNTRY_NAMES } from "@/lib/goes/constants";
 import { type Engine, monthLong } from "@/lib/goes/engine";
 import { fmtNum, fmtPct } from "@/lib/goes/format";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { CountryFlag } from "./CountryFlag";
 
 export function OriginTable({ engine, end, reporter = "EU" }: { engine: Engine; end: string; reporter?: string }) {
   const rows = [...ORIGINS, OTHER, EXTRA_EU].map((p) => {
@@ -27,7 +28,12 @@ export function OriginTable({ engine, end, reporter = "EU" }: { engine: Engine; 
         <TableBody className="tabular">
           {sorted.map(({ p, s, share }) => (
             <TableRow key={p} className={p === EXTRA_EU ? "font-semibold" : ""}>
-              <TableCell>{p !== EXTRA_EU && p !== OTHER ? flag(p) : ""} {p === EXTRA_EU ? "Total extra-EU" : COUNTRY_NAMES[p]}</TableCell>
+              <TableCell>
+                <span className="inline-flex items-center gap-2">
+                  {p !== EXTRA_EU && p !== OTHER && <CountryFlag code={p} size="sm" />}
+                  <span>{p === EXTRA_EU ? "Total extra-EU" : COUNTRY_NAMES[p]}</span>
+                </span>
+              </TableCell>
               <TableCell className="text-right">{fmtNum(s.tonnes)}</TableCell>
               <TableCell className="text-right">{fmtPct(s.mom)}</TableCell>
               <TableCell className="text-right">{fmtPct(s.yoy)}</TableCell>
