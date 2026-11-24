@@ -31,6 +31,8 @@ use the editor.
 
 ## Architecture Decisions
 
+- **Annual comparison boundary:** Use the shared engine's year-month denominator for annual series and China destination quantities, carrying it on year points for tooltips so charts, tables, and exports stay consistent.
+
 - **Quota monitoring boundary:** Keep TARIC quotas in a separate module and tables from Eurostat imports; public reads use RLS and a publishable server client, while a bounded server refresh validates fixed official sources before writing snapshots and audit logs. Quota utilization is not customs import volume.
 
 - **Eurostat database persistence & write boundary:** Keep official observations and summaries public read-only; keep extraction, revision, report and quota retrieval base logs service-only, exposing bounded, explicitly projected public history views without raw error details so analytical history remains usable without exposing full operational records. Perform all writes exclusively inside TanStack Start `createServerFn` handlers via `supabaseAdmin` so browser clients cannot alter official statistics or audit logs.

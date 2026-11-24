@@ -15,9 +15,9 @@ export function ComboChart({ data, height = 340, labels = true }: { data: Point[
         <Tooltip formatter={(v, n, item) => {
           const p = item?.payload as Point | undefined;
           if (n === "uv") return [`${fmtNum(v as number)} EUR/t`, "Unit value"];
-          return p?.kind === "year" ? [`${fmtNum(v as number)} t/month (annual total ${fmtNum(p.annualTonnes ?? null)} t ÷ 12)`, "Import volume"] : [`${fmtNum(v as number)} t`, "Import volume"];
+          return p?.kind === "year" ? [`${fmtNum(v as number)} t/month (${p.averageMonths === 12 ? "annual" : "YTD"} total ${fmtNum(p.annualTonnes ?? null)} t ÷ ${p.averageMonths ?? 12})`, "Import volume"] : [`${fmtNum(v as number)} t`, "Import volume"];
         }} />
-        <Legend formatter={(v) => (v === "uv" ? "Import unit value (EUR/t)" : "Import volume (t/month; CY = annual ÷ 12)")} wrapperStyle={{ fontSize: 12 }} />
+        <Legend formatter={(v) => (v === "uv" ? "Import unit value (EUR/t)" : "Import volume (t/month; CY monthly average)")} wrapperStyle={{ fontSize: 12 }} />
         {splitAt > 0 && <ReferenceLine yAxisId="t" x={rows[splitAt - 1]!.label} stroke="var(--color-muted-foreground)" strokeDasharray="3 3" />}
         <Bar yAxisId="t" dataKey="tonnes" fill="var(--color-volume)" maxBarSize={38}>
           {labels && <LabelList dataKey="tonnes" position="top" fontSize={9} formatter={(v: unknown) => (v == null ? "" : fmtNum(v as number))} />}

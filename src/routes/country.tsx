@@ -33,7 +33,7 @@ function Country() {
             <SelectContent>{["EU", ...EU_MEMBERS].map((p) => <SelectItem key={p} value={p}>{flag(p)} {COUNTRY_NAMES[p]}</SelectItem>)}</SelectContent></Select>
         </label>
         <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as "series" | "monthly" | "annual")} variant="outline" size="sm">
-          <ToggleGroupItem value="series">Yearly ÷ 12 + Monthly</ToggleGroupItem>
+          <ToggleGroupItem value="series">Yearly monthly average + Monthly</ToggleGroupItem>
           <ToggleGroupItem value="monthly">Monthly</ToggleGroupItem>
           <ToggleGroupItem value="annual">Annual</ToggleGroupItem>
         </ToggleGroup>
@@ -60,7 +60,7 @@ function Country() {
               </div>
               <div className="rounded-md border bg-card">
                 <Table>
-                  <TableHeader><TableRow><TableHead>Period</TableHead><TableHead className="text-right">Quantity (t)</TableHead><TableHead className="text-right">Yearly ÷ 12 (t/mo)</TableHead><TableHead className="text-right">Statistical value (EUR)</TableHead><TableHead className="text-right">Unit value (EUR/t)</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Period</TableHead><TableHead className="text-right">Quantity (t)</TableHead><TableHead className="text-right">Yearly monthly average (t/mo)</TableHead><TableHead className="text-right">Statistical value (EUR)</TableHead><TableHead className="text-right">Unit value (EUR/t)</TableHead></TableRow></TableHeader>
                   <TableBody className="tabular">
                     {[...pts].reverse().map((p) => (
                       <TableRow key={p.period}><TableCell>{p.kind === "month" ? monthLong(p.period) : p.label}</TableCell>

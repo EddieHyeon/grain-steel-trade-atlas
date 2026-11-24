@@ -10,8 +10,9 @@ export interface Cell { kg: number | null; eur: number | null }
 export interface Point {
   label: string;
   kind: "year" | "month";
-  /** Year points only: full annual (or YTD) total in tonnes; `tonnes` holds total / 12. */
+  /** Year points only: full annual (or YTD) total; `tonnes` holds the monthly average. */
   annualTonnes?: number | null;
+  averageMonths?: number;
   period: string; // "2024" or "2025-03"
   tonnes: number | null; // null = no reported observation
   eur: number | null;
@@ -92,6 +93,9 @@ export class Engine {
     const ytd = y === Number(end.slice(0, 4)) && end.slice(5) !== "12";
     return `CY${String(y).slice(2)}${ytd ? " YTD" : ""}`;
   }
+  yearMonths(y: number, end: string) {
+    return y === Number(end.slice(0, 4)) ? Number(end.slice(5, 7)) : 12;
+  }
   point(label: string, kind: Point["kind"], period: string, c: Cell | null): Point {
     return { label, kind, period, tonnes: toTonnes(c?.kg ?? null), eur: c?.eur ?? null, uv: unitValue(c?.eur ?? null, c?.kg ?? null) };
   }
@@ -99,8 +103,8 @@ export class Engine {
     return this.years(end).map((y) => {
       const ps = this.periodsUpTo(end).filter((p) => p.startsWith(String(y)));
       const pt = this.point(this.yearLabel(y, end), "year", String(y), this.sumCells(reporter, partner, ps));
-      // Annual volume is shown as monthly equivalent (always / 12, incl. YTD) so it compares with monthly bars.
-      return { ...pt, annualTonnes: pt.tonnes, tonnes: pt.tonnes == null ? null : pt.tonnes / 12 };
+      const averageMonths = this.yearMonths(y, end);
+      return { ...pt, annualTonnes: pt.tonnes, averageMonths, tonnes: pt.tonnes == null ? null : pt.tonnes / averageMonths };
     });
   }
   monthly(reporter: string, partner: string, end: string, n = 13): Point[] {
@@ -141,7 +145,7 @@ export class Engine {
   chinaDestinations(end: string) {
     const listed = CHINA_DESTS as readonly string[];
     const others = EU_MEMBERS.filter((m) => !listed.includes(m));
-    const cols = [...this.years(end).map((y) => ({ label: this.yearLabel(y, end), ps: this.periodsUpTo(end).filter((p) => p.startsWith(String(y))), div: 12 })),
+    const cols = [...this.years(end).map((y) => ({ label: this.yearLabel(y, end), ps: this.periodsUpTo(end).filter((p) => p.startsWith(String(y))), div: this.yearMonths(y, end) })),
       ...Array.from({ length: 13 }, (_, i) => shiftMonth(end, i - 12)).map((p) => ({ label: monthLabel(p), ps: [p], div: 1 }))];
     return cols.map(({ label, ps, div }) => {
       const toTonnesD = (kg: number | null) => { const t = toTonnes(kg); return t == null ? null : t / div; };
