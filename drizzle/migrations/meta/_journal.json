@@ -22,6 +22,13 @@
       "when": 1795425897388,
       "tag": "0002_quota_benchmark_reference",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795501831198,
+      "tag": "0003_restrict_selected_public_access",
+      "breakpoints": true
     }
   ]
 }

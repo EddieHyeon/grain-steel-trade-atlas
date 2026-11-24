@@ -128,6 +128,13 @@ export type Database = {
             referencedRelation: "data_refresh_log"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "data_revision_log_refresh_id_fkey"
+            columns: ["refresh_id"]
+            isOneToOne: false
+            referencedRelation: "public_refresh_history"
+            referencedColumns: ["id"]
+          },
         ]
       }
       eurostat_import_cleaned: {
@@ -190,6 +197,13 @@ export type Database = {
             columns: ["refresh_id"]
             isOneToOne: false
             referencedRelation: "data_refresh_log"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eurostat_import_cleaned_refresh_id_fkey"
+            columns: ["refresh_id"]
+            isOneToOne: false
+            referencedRelation: "public_refresh_history"
             referencedColumns: ["id"]
           },
           {
@@ -264,6 +278,13 @@ export type Database = {
             columns: ["refresh_id"]
             isOneToOne: false
             referencedRelation: "data_refresh_log"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eurostat_import_raw_refresh_id_fkey"
+            columns: ["refresh_id"]
+            isOneToOne: false
+            referencedRelation: "public_refresh_history"
             referencedColumns: ["id"]
           },
           {
@@ -353,6 +374,7 @@ export type Database = {
           hs_cn_code: string
           id: string
           initial_quota_tonnes: number
+          is_public: boolean
           order_number: string
           origin_country: string
           product_type: string
@@ -366,6 +388,7 @@ export type Database = {
           hs_cn_code: string
           id?: string
           initial_quota_tonnes: number
+          is_public?: boolean
           order_number: string
           origin_country: string
           product_type: string
@@ -379,6 +402,7 @@ export type Database = {
           hs_cn_code?: string
           id?: string
           initial_quota_tonnes?: number
+          is_public?: boolean
           order_number?: string
           origin_country?: string
           product_type?: string
@@ -392,18 +416,21 @@ export type Database = {
       quota_benchmark_settings: {
         Row: {
           id: boolean
+          is_public: boolean
           period_end: string
           period_start: string
           reference_period_days: number
         }
         Insert: {
           id?: boolean
+          is_public?: boolean
           period_end?: string
           period_start?: string
           reference_period_days?: number
         }
         Update: {
           id?: boolean
+          is_public?: boolean
           period_end?: string
           period_start?: string
           reference_period_days?: number
@@ -534,7 +561,57 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_quota_retrieval_status: {
+        Row: {
+          failure_count: number | null
+          started_at: string | null
+          success_count: number | null
+        }
+        Relationships: []
+      }
+      public_refresh_history: {
+        Row: {
+          cleaned_rows_count: number | null
+          completed_at: string | null
+          error_message: string | null
+          eurostat_updated: string | null
+          id: string | null
+          latest_period: string | null
+          raw_rows_count: number | null
+          revisions_count: number | null
+          source_url: string | null
+          started_at: string | null
+          status: string | null
+          trigger_source: string | null
+        }
+        Relationships: []
+      }
+      public_report_history: {
+        Row: {
+          cn_filter: string | null
+          data_extracted_at: string | null
+          eurostat_updated: string | null
+          files: string[] | null
+          generated_at: string | null
+          id: string | null
+          reporting_month: string | null
+        }
+        Relationships: []
+      }
+      public_revision_history: {
+        Row: {
+          after_value: number | null
+          before_value: number | null
+          detected_at: string | null
+          field: string | null
+          id: string | null
+          partner_code: string | null
+          period: string | null
+          product_code: string | null
+          reporter_code: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never

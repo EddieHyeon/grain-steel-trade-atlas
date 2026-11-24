@@ -5,6 +5,7 @@ import { START_PERIOD } from "./constants";
 import { buildUrl, fetchEurostat } from "./eurostat.server";
 import { buildMonthlySummaryRows, buildPeriodRange, detectRevisions, toCleanedRow, toRawRow } from "./db-transform";
 import type { DatabaseHistory, GoesDataset, Obs, ReportHistoryRecord } from "./types";
+import { requiredHistoryValue } from "./history";
 
 const PAGE_SIZE = 1000;
 const BATCH_SIZE = 500;
@@ -69,14 +70,14 @@ async function readAllCleanedObs(client: ReturnType<typeof createServerPublicCli
 export async function readDatasetFromDb(): Promise<GoesDataset | null> {
   const client = createServerPublicClient();
   const { data: latest, error } = await client
-    .from("data_refresh_log")
+    .from("public_refresh_history")
     .select("completed_at, latest_period, eurostat_updated, source_url, cleaned_rows_count")
     .eq("status", "success")
     .order("completed_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(`Failed to read refresh status: ${error.message}`);
-  if (!latest || !latest.latest_period || latest.cleaned_rows_count <= 0) return null;
+  if (!latest || !latest.latest_period || (latest.cleaned_rows_count ?? 0) <= 0) return null;
 
   const obs = await readAllCleanedObs(client);
   if (!obs.length) return null;
@@ -160,9 +161,9 @@ export async function syncEurostatToDb(triggerSource: "initial" | "manual") {
 export async function readDatabaseHistory(): Promise<DatabaseHistory> {
   const client = createServerPublicClient();
   const [refreshesRes, revisionsRes, reportsRes, rawCnt, cleanedCnt, summaryCnt] = await Promise.all([
-    client.from("data_refresh_log").select("*").order("started_at", { ascending: false }).limit(30),
-    client.from("data_revision_log").select("*").order("detected_at", { ascending: false }).limit(200),
-    client.from("report_history").select("*").order("generated_at", { ascending: false }).limit(50),
+    client.from("public_refresh_history").select("*").order("started_at", { ascending: false }).limit(30),
+    client.from("public_revision_history").select("*").order("detected_at", { ascending: false }).limit(200),
+    client.from("public_report_history").select("*").order("generated_at", { ascending: false }).limit(50),
     client.from("eurostat_import_raw").select("period", { count: "exact", head: true }),
     client.from("eurostat_import_cleaned").select("period", { count: "exact", head: true }),
     client.from("monthly_import_summary").select("period", { count: "exact", head: true }),
@@ -173,35 +174,35 @@ export async function readDatabaseHistory(): Promise<DatabaseHistory> {
 
   return {
     refreshes: refreshesRes.data.map((r) => ({
-      id: r.id,
-      startedAt: r.started_at,
+      id: requiredHistoryValue(r.id),
+      startedAt: requiredHistoryValue(r.started_at),
       completedAt: r.completed_at,
-      triggerSource: r.trigger_source,
-      status: r.status,
+      triggerSource: requiredHistoryValue(r.trigger_source),
+      status: requiredHistoryValue(r.status),
       latestPeriod: r.latest_period,
       eurostatUpdated: r.eurostat_updated,
-      rawRowsCount: r.raw_rows_count,
-      cleanedRowsCount: r.cleaned_rows_count,
-      revisionsCount: r.revisions_count,
+      rawRowsCount: requiredHistoryValue(r.raw_rows_count),
+      cleanedRowsCount: requiredHistoryValue(r.cleaned_rows_count),
+      revisionsCount: requiredHistoryValue(r.revisions_count),
       errorMessage: r.error_message,
     })),
     revisions: revisionsRes.data.map((r) => ({
-      id: r.id,
-      detectedAt: r.detected_at,
-      reporter: r.reporter_code,
-      partner: r.partner_code,
-      product: r.product_code,
-      period: r.period,
+      id: requiredHistoryValue(r.id),
+      detectedAt: requiredHistoryValue(r.detected_at),
+      reporter: requiredHistoryValue(r.reporter_code),
+      partner: requiredHistoryValue(r.partner_code),
+      product: requiredHistoryValue(r.product_code),
+      period: requiredHistoryValue(r.period),
       field: r.field === "eur" ? "eur" : "kg",
       before: r.before_value,
       after: r.after_value,
     })),
     reports: reportsRes.data.map((r) => ({
-      id: r.id,
-      generatedAt: r.generated_at,
-      reportingMonth: r.reporting_month,
-      cnFilter: r.cn_filter,
-      files: r.files,
+      id: requiredHistoryValue(r.id),
+      generatedAt: requiredHistoryValue(r.generated_at),
+      reportingMonth: requiredHistoryValue(r.reporting_month),
+      cnFilter: requiredHistoryValue(r.cn_filter),
+      files: requiredHistoryValue(r.files),
       eurostatUpdated: r.eurostat_updated,
       dataExtractedAt: r.data_extracted_at,
     })),

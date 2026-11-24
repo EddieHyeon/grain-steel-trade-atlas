@@ -18,7 +18,7 @@ export const loadQuotaData = createServerFn({ method: 'GET' }).handler(async () 
   const [allocations, snapshots, logs, settings] = await Promise.all([
     client.from('quota_allocations').select('id,product_type,hs_cn_code,origin_country,order_number,initial_quota_tonnes,source_url,quota_start_date,quota_end_date').order('sort_order'),
     client.from('quota_snapshots').select('allocation_id,snapshot_date,utilized_tonnes,remaining_tonnes,utilization_percentage,official_update_date,retrieval_timestamp,source_status,validation_notes,critical,awaiting_allocation_tonnes').order('snapshot_date').limit(10000),
-    client.from('quota_retrieval_logs').select('started_at,success_count,failure_count').order('started_at', { ascending: false }).limit(1),
+    client.from('public_quota_retrieval_status').select('started_at,success_count,failure_count').order('started_at', { ascending: false }).limit(1),
     client.from('quota_benchmark_settings').select('period_start,period_end,reference_period_days').single(),
   ]);
   if (allocations.error || snapshots.error || logs.error || settings.error) throw new Error('Could not load quota figures');
