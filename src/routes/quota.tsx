@@ -57,7 +57,13 @@ function QuotaPage() {
     setBusy(true);
     try {
       const result = await refresh();
-      if (result.skipped) toast.info('Official retrieval was requested within the last 10 minutes. Showing saved figures.');
+      if (result.skipped) {
+        toast.info(
+          result.reason === 'in_progress'
+            ? 'An official retrieval is already in progress. Please wait a moment.'
+            : 'Official balances were already retrieved within the last 10 minutes. Showing saved figures.',
+        );
+      }
       else if (result.errors.length) toast.error(`${result.ok} quotas retrieved; ${result.errors.length} failed (${result.errors.map((e) => e.order).join(', ')}).`);
       else toast.success(`All ${result.ok} official quota balances saved.`);
       await qc.invalidateQueries({ queryKey: options.queryKey });
