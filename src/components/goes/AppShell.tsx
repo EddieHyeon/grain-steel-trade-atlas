@@ -12,12 +12,12 @@ import { Button } from "@/components/ui/button";
 
 const NAV = [
   { to: "/", label: "GOES Overview", icon: LayoutDashboard },
-  { to: "/origins", label: "EU Imports by Origin", icon: Globe2 },
+  { to: "/origins", label: "EU GOES Imports by Origin", icon: Globe2 },
   { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
   { to: "/country", label: "Country Detail", icon: Factory },
   { to: "/laminations-overview", label: "Laminations & Cores Overview", icon: LayoutDashboard },
-  { to: "/laminations", label: "Laminations & Cores", icon: Layers },
+  { to: "/laminations", label: "EU Laminations and Cores Imports by Origin", icon: Layers },
   { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
   { to: "/report", label: "Monthly Report Generator", icon: FileText },
