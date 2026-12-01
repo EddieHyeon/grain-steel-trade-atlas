@@ -22,4 +22,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/laminations");
   });
+
+  it("matches a page for /laminations-overview instead of falling back to not found", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/laminations-overview");
+
+    expect(matches.at(-1)?.routeId).toBe("/laminations-overview");
+  });
 });

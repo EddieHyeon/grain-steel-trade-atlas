@@ -9,14 +9,14 @@ import { fmtDate, fmtNum, fmtPct } from "@/lib/goes/format";
 import { pageHead } from "@/lib/goes/meta";
 
 export const Route = createFileRoute("/")({
-  head: () => pageHead("Overview", "Latest EU-27 GOES import volumes, YTD totals and weighted unit values from Eurostat Comext."),
+  head: () => pageHead("GOES Overview", "Latest EU-27 GOES import volumes, YTD totals and weighted unit values from Eurostat Comext."),
   component: Overview,
 });
 
 function Overview() {
   return (
     <>
-      <PageHeader title="Overview" description="EU-27 imports of grain-oriented electrical steel (CN 72251100 + 72261100) from all extra-EU origins, live from Eurostat Comext DS-045409." />
+      <PageHeader title="GOES Overview" description="EU-27 imports of grain-oriented electrical steel (CN 72251100 + 72261100) from all extra-EU origins, live from Eurostat Comext DS-045409." />
       <WithData>
         {(e, end) => {
           const s = e.stats("EU", EXTRA_EU, end);

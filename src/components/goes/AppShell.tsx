@@ -11,11 +11,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 
 const NAV = [
-  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/", label: "GOES Overview", icon: LayoutDashboard },
   { to: "/origins", label: "EU Imports by Origin", icon: Globe2 },
   { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
   { to: "/country", label: "Country Detail", icon: Factory },
+  { to: "/laminations-overview", label: "Laminations & Cores Overview", icon: LayoutDashboard },
   { to: "/laminations", label: "Laminations & Cores", icon: Layers },
   { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
@@ -25,7 +26,7 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isQuota = pathname === "/quota";
-  const isLaminations = pathname === "/laminations";
+  const isLaminations = pathname === "/laminations" || pathname === "/laminations-overview";
   const { data, end, filters } = useGoes();
   const { refresh, busy } = useRefresh();
   const lam = useLaminations(isLaminations);
@@ -46,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
               className="flex items-center gap-3 rounded-md px-3 py-2 text-sm opacity-80 hover:bg-sidebar-accent hover:opacity-100"
               activeProps={{ className: "bg-sidebar-accent !opacity-100 font-medium" }}>
-              <Icon className="h-4 w-4" /> {label}
+              <Icon className="h-4 w-4 shrink-0" /> {label}
             </Link>
           ))}
         </nav>
