@@ -13,10 +13,10 @@ import { Button } from "@/components/ui/button";
 const NAV = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
   { to: "/origins", label: "EU Imports by Origin", icon: Globe2 },
-  { to: "/laminations", label: "Laminations & Cores", icon: Layers },
   { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
   { to: "/country", label: "Country Detail", icon: Factory },
+  { to: "/laminations", label: "Laminations & Cores", icon: Layers },
   { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
   { to: "/report", label: "Monthly Report Generator", icon: FileText },
