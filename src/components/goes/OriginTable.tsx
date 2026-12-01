@@ -4,8 +4,18 @@ import { fmtNum, fmtPct } from "@/lib/goes/format";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CountryFlag } from "./CountryFlag";
 
-export function OriginTable({ engine, end, reporter = "EU" }: { engine: Engine; end: string; reporter?: string }) {
-  const rows = [...ORIGINS, OTHER, EXTRA_EU].map((p) => {
+export function OriginTable({
+  engine,
+  end,
+  reporter = "EU",
+  origins = ORIGINS,
+}: {
+  engine: Engine;
+  end: string;
+  reporter?: string;
+  origins?: readonly string[];
+}) {
+  const rows = [...origins, OTHER, EXTRA_EU].map((p) => {
     const s = engine.stats(reporter, p, end);
     return { p, s, share: p === EXTRA_EU ? 100 : engine.share(reporter, p, end) };
   });

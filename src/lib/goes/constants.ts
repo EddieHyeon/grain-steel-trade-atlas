@@ -22,6 +22,7 @@ export const PARTNERS = [...ORIGINS, EXTRA_EU] as const;
 export const COUNTRY_NAMES: Record<string, string> = {
   EU: "EU-27", JP: "Japan", CN: "China", KR: "South Korea", US: "USA", RU: "Russia",
   BR: "Brazil", TR: "Türkiye", IN: "India", [EXTRA_EU]: "All origins (extra-EU)", OTHER: "Other origins",
+  AE: "United Arab Emirates", CH: "Switzerland", SA: "Saudi Arabia",
   AT: "Austria", BE: "Belgium", BG: "Bulgaria", CY: "Cyprus", CZ: "Czech Republic", DE: "Germany",
   DK: "Denmark", EE: "Estonia", ES: "Spain", FI: "Finland", FR: "France", GR: "Greece", HR: "Croatia",
   HU: "Hungary", IE: "Ireland", IT: "Italy", LT: "Lithuania", LU: "Luxembourg", LV: "Latvia",
@@ -30,7 +31,7 @@ export const COUNTRY_NAMES: Record<string, string> = {
 };
 export const ADJ: Record<string, string> = {
   JP: "Japanese", CN: "Chinese", KR: "South Korean", US: "US", RU: "Russian", BR: "Brazilian",
-  TR: "Turkish", IN: "Indian", OTHER: "Other", [EXTRA_EU]: "Total",
+  TR: "Turkish", IN: "Indian", AE: "UAE", CH: "Swiss", SA: "Saudi Arabian", OTHER: "Other", [EXTRA_EU]: "Total",
 };
 export function flag(code: string): string {
   if (code === "EU") return "🇪🇺";

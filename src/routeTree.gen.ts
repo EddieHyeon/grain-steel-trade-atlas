@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChinaRouteImport } from './routes/china'
 import { Route as CountryRouteImport } from './routes/country'
 import { Route as ItalyRouteImport } from './routes/italy'
+import { Route as LaminationsRouteImport } from './routes/laminations'
 import { Route as OriginsRouteImport } from './routes/origins'
 import { Route as QuotaRouteImport } from './routes/quota'
 import { Route as ReportRouteImport } from './routes/report'
@@ -36,6 +37,11 @@ const CountryRoute = CountryRouteImport.update({
 const ItalyRoute = ItalyRouteImport.update({
   id: '/italy',
   path: '/italy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaminationsRoute = LaminationsRouteImport.update({
+  id: '/laminations',
+  path: '/laminations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OriginsRoute = OriginsRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/china': typeof ChinaRoute
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
+  '/laminations': typeof LaminationsRoute
   '/origins': typeof OriginsRoute
   '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/china': typeof ChinaRoute
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
+  '/laminations': typeof LaminationsRoute
   '/origins': typeof OriginsRoute
   '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/china': typeof ChinaRoute
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
+  '/laminations': typeof LaminationsRoute
   '/origins': typeof OriginsRoute
   '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/china'
     | '/country'
     | '/italy'
+    | '/laminations'
     | '/origins'
     | '/quota'
     | '/report'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/china'
     | '/country'
     | '/italy'
+    | '/laminations'
     | '/origins'
     | '/quota'
     | '/report'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/china'
     | '/country'
     | '/italy'
+    | '/laminations'
     | '/origins'
     | '/quota'
     | '/report'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   ChinaRoute: typeof ChinaRoute
   CountryRoute: typeof CountryRoute
   ItalyRoute: typeof ItalyRoute
+  LaminationsRoute: typeof LaminationsRoute
   OriginsRoute: typeof OriginsRoute
   QuotaRoute: typeof QuotaRoute
   ReportRoute: typeof ReportRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/italy'
       fullPath: '/italy'
       preLoaderRoute: typeof ItalyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/laminations': {
+      id: '/laminations'
+      path: '/laminations'
+      fullPath: '/laminations'
+      preLoaderRoute: typeof LaminationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/origins': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChinaRoute: ChinaRoute,
   CountryRoute: CountryRoute,
   ItalyRoute: ItalyRoute,
+  LaminationsRoute: LaminationsRoute,
   OriginsRoute: OriginsRoute,
   QuotaRoute: QuotaRoute,
   ReportRoute: ReportRoute,

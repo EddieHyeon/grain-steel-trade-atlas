@@ -1,8 +1,8 @@
 import type { ComponentType, HTMLAttributes, SVGAttributes } from "react";
 import { Globe } from "lucide-react";
 import {
-  AT, BE, BG, BR, CN, CY, CZ, DE, DK, EE, ES, EU, FI, FR, GR, HR, HU, IE,
-  IN, IT, JP, KR, LT, LU, LV, MT, NL, PL, PT, RO, RU, SE, SI, SK, TR, US,
+  AE, AT, BE, BG, BR, CH, CN, CY, CZ, DE, DK, EE, ES, EU, FI, FR, GR, HR, HU, IE,
+  IN, IT, JP, KR, LT, LU, LV, MT, NL, PL, PT, RO, RU, SA, SE, SI, SK, TR, US,
 } from "country-flag-icons/react/3x2";
 import { COUNTRY_NAMES } from "@/lib/goes/constants";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ type FlagIcon = ComponentType<HTMLAttributes<HTMLElement & SVGElement> & SVGAttr
 const FLAGS: Record<string, FlagIcon> = {
   EU, AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT,
   LU, LV, MT, NL, PL, PT, RO, SE, SI, SK, JP, CN, KR, US, RU, BR, TR, IN,
+  AE, CH, SA,
 };
 
 const SIZES = {

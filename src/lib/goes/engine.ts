@@ -47,7 +47,7 @@ function add(a: Cell, b: Obs | Cell): Cell {
 /** Index: reporter|partner|period -> summed cell over selected CN codes. */
 export class Engine {
   private idx = new Map<string, Cell>();
-  constructor(public ds: GoesDataset, public cn: CnFilter = "ALL") {
+  constructor(public ds: GoesDataset, public cn: CnFilter = "ALL", public origins: readonly string[] = ORIGINS) {
     for (const o of ds.obs) {
       if (cn !== "ALL" && o.product !== cn) continue;
       const k = `${o.reporter}|${o.partner}|${o.period}`;
@@ -59,7 +59,7 @@ export class Engine {
       const tot = this.idx.get(`${reporter}|${EXTRA_EU}|${period}`);
       if (!tot || tot.kg == null) return null;
       let kg = tot.kg, eur = tot.eur ?? 0;
-      for (const o of ORIGINS) {
+      for (const o of this.origins) {
         const c = this.idx.get(`${reporter}|${o}|${period}`);
         if (c) { kg -= c.kg ?? 0; eur -= c.eur ?? 0; }
       }

@@ -6,7 +6,17 @@ import { ComboChart } from "./ComboChart";
 import { ChinaDestChart } from "./ChinaDestChart";
 import { CountryFlag } from "./CountryFlag";
 
-export function SlideView({ engine, slide, end }: { engine: Engine; slide: SlideDef; end: string }) {
+export function SlideView({
+  engine,
+  slide,
+  end,
+  cnLabel = "CN 72251100 + 72261100",
+}: {
+  engine: Engine;
+  slide: SlideDef;
+  end: string;
+  cnLabel?: string;
+}) {
   const h = slideHeadline(engine, slide, end);
   const origin = slide.partner === EXTRA_EU ? "All origins" : COUNTRY_NAMES[slide.partner];
   const dest = slide.reporter === "EU" ? "EU-27" : COUNTRY_NAMES[slide.reporter];
@@ -35,7 +45,7 @@ export function SlideView({ engine, slide, end }: { engine: Engine; slide: Slide
         </ul>
       )}
       <footer className="mt-4 flex flex-wrap justify-between gap-2 border-t pt-2 text-[11px] text-muted-foreground">
-        <span>Source: Eurostat Comext DS-045409 · CN 72251100 + 72261100 · Imports only · Reporting period to {monthLong(end)}</span>
+        <span>Source: Eurostat Comext DS-045409 · {cnLabel} · Imports only · Reporting period to {monthLong(end)}</span>
         <span>Extracted {fmtDate(engine.ds.extractedAt)}</span>
       </footer>
     </article>

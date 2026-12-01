@@ -1,8 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { BarChart3, Factory, FileText, Flag, Gauge, Globe2, LayoutDashboard, RefreshCw, ShieldCheck } from "lucide-react";
+import { BarChart3, Factory, FileText, Flag, Gauge, Globe2, Layers, LayoutDashboard, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useGoes, useRefresh } from "@/lib/goes/use-goes";
+import { useLaminations, useRefreshLaminations } from "@/lib/laminations/use-laminations";
+import { LAMINATION_CN } from "@/lib/laminations/constants";
 import { monthLong, type CnFilter } from "@/lib/goes/engine";
 import { fmtDate } from "@/lib/goes/format";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,6 +13,7 @@ import { Button } from "@/components/ui/button";
 const NAV = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
   { to: "/origins", label: "EU Imports by Origin", icon: Globe2 },
+  { to: "/laminations", label: "Laminations & Cores", icon: Layers },
   { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
   { to: "/country", label: "Country Detail", icon: Factory },
@@ -20,10 +23,17 @@ const NAV = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const isQuota = useRouterState({ select: (s) => s.location.pathname === "/quota" });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isQuota = pathname === "/quota";
+  const isLaminations = pathname === "/laminations";
   const { data, end, filters } = useGoes();
   const { refresh, busy } = useRefresh();
-  const months = data ? [...data.periods].reverse() : [];
+  const lam = useLaminations(isLaminations);
+  const lamRefresh = useRefreshLaminations();
+  const activeData = isLaminations ? lam.data : data;
+  const activeEnd = isLaminations ? lam.end : end;
+  const activeBusy = isLaminations ? lamRefresh.busy : busy;
+  const months = activeData ? [...activeData.periods].reverse() : [];
   return (
     <div className="flex min-h-screen bg-muted/40">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
@@ -41,7 +51,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="border-t border-sidebar-border p-4 text-[11px] leading-relaxed opacity-70">
-          {isQuota ? <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</> : <>Imports only · CN 72251100 + 72261100<br />Dataset DS-045409</>}
+          {isQuota ? (
+            <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</>
+          ) : isLaminations ? (
+            <>Imports only · CN {LAMINATION_CN}<br />Dataset DS-045409</>
+          ) : (
+            <>Imports only · CN 72251100 + 72261100<br />Dataset DS-045409</>
+          )}
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -52,32 +68,43 @@ export function AppShell({ children }: { children: ReactNode }) {
           {isQuota ? <div className="text-sm font-medium">EU Tariff Quota Monitor</div> : <>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">Reporting month</span>
-            <Select value={end ?? ""} onValueChange={(v) => filters.setMonth(v)}>
+            <Select value={activeEnd ?? ""} onValueChange={(v) => filters.setMonth(v)}>
               <SelectTrigger className="h-8 w-36"><SelectValue placeholder="Loading…" /></SelectTrigger>
               <SelectContent>{months.map((m) => <SelectItem key={m} value={m}>{monthLong(m)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">CN code</span>
-            <Select value={filters.cn} onValueChange={(v) => filters.setCn(v as CnFilter)}>
-              <SelectTrigger className="h-8 w-52"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">Both codes combined</SelectItem>
-                <SelectItem value="72251100">72251100 (≥ 600 mm)</SelectItem>
-                <SelectItem value="72261100">72261100 (&lt; 600 mm)</SelectItem>
-              </SelectContent>
-            </Select>
+            {isLaminations ? (
+              <span className="rounded-md border bg-muted/50 px-2.5 py-1 text-xs font-medium">
+                {LAMINATION_CN} (Laminations &amp; Cores)
+              </span>
+            ) : (
+              <Select value={filters.cn} onValueChange={(v) => filters.setCn(v as CnFilter)}>
+                <SelectTrigger className="h-8 w-52"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">Both codes combined</SelectItem>
+                  <SelectItem value="72251100">72251100 (≥ 600 mm)</SelectItem>
+                  <SelectItem value="72261100">72261100 (&lt; 600 mm)</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           </div>
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
-            {data && <span>Eurostat update {fmtDate(data.eurostatUpdated)} · extracted {fmtDate(data.extractedAt)}</span>}
-            <Button size="sm" variant="outline" disabled={busy} onClick={async () => {
+            {activeData && <span>Eurostat update {fmtDate(activeData.eurostatUpdated)} · extracted {fmtDate(activeData.extractedAt)}</span>}
+            <Button size="sm" variant="outline" disabled={activeBusy} onClick={async () => {
               try {
-                const { dataset, revisionsCount } = await refresh();
-                const revNote = revisionsCount > 0 ? ` · ${revisionsCount} historical revision${revisionsCount === 1 ? "" : "s"} logged` : "";
-                toast.success(`Eurostat data saved – latest month ${monthLong(dataset.latestPeriod)}${revNote}`);
+                if (isLaminations) {
+                  const dataset = await lamRefresh.refresh();
+                  toast.success(`CN ${LAMINATION_CN} Eurostat data refreshed – latest month ${monthLong(dataset.latestPeriod)}`);
+                } else {
+                  const { dataset, revisionsCount } = await refresh();
+                  const revNote = revisionsCount > 0 ? ` · ${revisionsCount} historical revision${revisionsCount === 1 ? "" : "s"} logged` : "";
+                  toast.success(`Eurostat data saved – latest month ${monthLong(dataset.latestPeriod)}${revNote}`);
+                }
               } catch (e) { toast.error(`Refresh failed: ${(e as Error).message}`); }
             }}>
-              <RefreshCw className={`mr-1 h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> Refresh Eurostat Data
+              <RefreshCw className={`mr-1 h-3.5 w-3.5 ${activeBusy ? "animate-spin" : ""}`} /> Refresh Eurostat Data
             </Button>
           </div>
           </>}
