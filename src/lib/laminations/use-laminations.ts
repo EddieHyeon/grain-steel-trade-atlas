@@ -6,7 +6,7 @@ import { LAMINATION_ORIGINS } from "./constants";
 import { getLaminationsData } from "./laminations.functions";
 
 export const laminationsQuery = queryOptions({
-  queryKey: ["laminations-data"],
+  queryKey: ["laminations-data", "85049013-85049017"],
   queryFn: () => getLaminationsData(),
   staleTime: 60 * 60 * 1000,
 });
@@ -14,7 +14,7 @@ export const laminationsQuery = queryOptions({
 export function useLaminations(enabled = true) {
   const q = useQuery({ ...laminationsQuery, enabled });
   const f = useFilters();
-  const engine = useMemo(() => (q.data ? new Engine(q.data, "ALL", LAMINATION_ORIGINS) : null), [q.data]);
+  const engine = useMemo(() => (q.data ? new Engine(q.data, f.lamCn, LAMINATION_ORIGINS) : null), [q.data, f.lamCn]);
   const end = f.month && q.data && f.month <= q.data.latestPeriod ? f.month : q.data?.latestPeriod ?? null;
   return { ...q, engine, end, filters: f };
 }

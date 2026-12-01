@@ -2,6 +2,7 @@ import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { getDatabaseHistory, getGoesData, recordReportHistory, refreshGoesData } from "./eurostat.functions";
 import { Engine, type CnFilter } from "./engine";
+import type { LaminationCnFilter } from "@/lib/laminations/constants";
 
 export const goesQuery = queryOptions({
   queryKey: ["goes-data"],
@@ -15,12 +16,20 @@ export const historyQuery = queryOptions({
   staleTime: 60 * 1000,
 });
 
-interface Filters { month: string | null; setMonth: (m: string | null) => void; cn: CnFilter; setCn: (c: CnFilter) => void }
+interface Filters {
+  month: string | null;
+  setMonth: (m: string | null) => void;
+  cn: CnFilter;
+  setCn: (c: CnFilter) => void;
+  lamCn: LaminationCnFilter;
+  setLamCn: (c: LaminationCnFilter) => void;
+}
 const Ctx = createContext<Filters | null>(null);
 export function FiltersProvider({ children }: { children: ReactNode }) {
   const [month, setMonth] = useState<string | null>(null);
   const [cn, setCn] = useState<CnFilter>("ALL");
-  return <Ctx.Provider value={{ month, setMonth, cn, setCn }}>{children}</Ctx.Provider>;
+  const [lamCn, setLamCn] = useState<LaminationCnFilter>("85049013");
+  return <Ctx.Provider value={{ month, setMonth, cn, setCn, lamCn, setLamCn }}>{children}</Ctx.Provider>;
 }
 export function useFilters() {
   const c = useContext(Ctx);

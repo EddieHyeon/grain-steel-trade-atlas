@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import { EXTRA_EU, OTHER } from "@/lib/goes/constants";
 import { Engine } from "@/lib/goes/engine";
 import type { GoesDataset } from "@/lib/goes/types";
-import { LAMINATION_CN, LAMINATION_ORIGINS } from "@/lib/laminations/constants";
+import { LAMINATION_CN, LAMINATION_ORIGINS, LAMINATION_PRODUCTS } from "@/lib/laminations/constants";
 import { buildLaminationsUrl } from "@/lib/laminations/laminations.server";
 
-describe("Laminations & Cores (CN 85049013)", () => {
-  it("queries Eurostat Comext DS-045409 strictly for EU-27 imports of CN 85049013", () => {
+describe("Laminations & Cores (CN 85049013 / 85049017)", () => {
+  it("queries Eurostat Comext DS-045409 strictly for EU-27 imports of CN 85049013 and 85049017", () => {
     const url = new URL(buildLaminationsUrl());
     expect(url.pathname).toContain("/DS-045409");
     expect(url.searchParams.get("flow")).toBe("1");
     expect(url.searchParams.getAll("reporter")).toEqual(["EU"]);
-    expect(url.searchParams.getAll("product")).toEqual([LAMINATION_CN]);
+    expect(url.searchParams.getAll("product")).toEqual([...LAMINATION_PRODUCTS]);
     expect(url.searchParams.getAll("partner")).toEqual([...LAMINATION_ORIGINS, "EXT_EU"]);
   });
 
@@ -39,5 +39,30 @@ describe("Laminations & Cores (CN 85049013)", () => {
     expect(cy26?.annualTonnes).toBe(5000);
     expect(cy26?.averageMonths).toBe(9);
     expect(cy26?.tonnes).toBeCloseTo(5000 / 9);
+  });
+
+  it("filters separately by CN 85049013, CN 85049017, or both combined", () => {
+    const ds: GoesDataset = {
+      periods: ["2026-09"],
+      latestPeriod: "2026-09",
+      eurostatUpdated: null,
+      extractedAt: "",
+      sourceUrl: "",
+      obs: [
+        { reporter: "EU", partner: "CN", product: "85049013", period: "2026-09", kg: 2_000_000, eur: 6_000_000 },
+        { reporter: "EU", partner: "CN", product: "85049017", period: "2026-09", kg: 3_000_000, eur: 15_000_000 },
+      ],
+    };
+    const only13 = new Engine(ds, "85049013", LAMINATION_ORIGINS).stats("EU", "CN", "2026-09");
+    expect(only13.tonnes).toBe(2000);
+    expect(only13.uv).toBe(3000);
+
+    const only17 = new Engine(ds, "85049017", LAMINATION_ORIGINS).stats("EU", "CN", "2026-09");
+    expect(only17.tonnes).toBe(3000);
+    expect(only17.uv).toBe(5000);
+
+    const combined = new Engine(ds, "ALL", LAMINATION_ORIGINS).stats("EU", "CN", "2026-09");
+    expect(combined.tonnes).toBe(5000);
+    expect(combined.uv).toBe(4200);
   });
 });

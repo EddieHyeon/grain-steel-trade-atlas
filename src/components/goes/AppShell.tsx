@@ -4,7 +4,7 @@ import { BarChart3, Factory, FileText, Flag, Gauge, Globe2, Layers, LayoutDashbo
 import { toast } from "sonner";
 import { useGoes, useRefresh } from "@/lib/goes/use-goes";
 import { useLaminations, useRefreshLaminations } from "@/lib/laminations/use-laminations";
-import { LAMINATION_CN } from "@/lib/laminations/constants";
+import { laminationCnLabel, type LaminationCnFilter } from "@/lib/laminations/constants";
 import { monthLong, type CnFilter } from "@/lib/goes/engine";
 import { fmtDate } from "@/lib/goes/format";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {isQuota ? (
             <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</>
           ) : isLaminations ? (
-            <>Imports only · CN {LAMINATION_CN}<br />Dataset DS-045409</>
+            <>Imports only · {laminationCnLabel(filters.lamCn)}<br />Dataset DS-045409</>
           ) : (
             <>Imports only · CN 72251100 + 72261100<br />Dataset DS-045409</>
           )}
@@ -76,9 +76,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">CN code</span>
             {isLaminations ? (
-              <span className="rounded-md border bg-muted/50 px-2.5 py-1 text-xs font-medium">
-                {LAMINATION_CN} (Laminations &amp; Cores)
-              </span>
+              <Select value={filters.lamCn} onValueChange={(v) => filters.setLamCn(v as LaminationCnFilter)}>
+                <SelectTrigger className="h-8 w-64"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="85049013">85049013 (Laminations &amp; Cores)</SelectItem>
+                  <SelectItem value="85049017">85049017 (Transformer Parts)</SelectItem>
+                  <SelectItem value="ALL">Both codes combined</SelectItem>
+                </SelectContent>
+              </Select>
             ) : (
               <Select value={filters.cn} onValueChange={(v) => filters.setCn(v as CnFilter)}>
                 <SelectTrigger className="h-8 w-52"><SelectValue /></SelectTrigger>
@@ -96,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               try {
                 if (isLaminations) {
                   const dataset = await lamRefresh.refresh();
-                  toast.success(`CN ${LAMINATION_CN} Eurostat data refreshed – latest month ${monthLong(dataset.latestPeriod)}`);
+                  toast.success(`CN 85049013 & 85049017 Eurostat data refreshed – latest month ${monthLong(dataset.latestPeriod)}`);
                 } else {
                   const { dataset, revisionsCount } = await refresh();
                   const revNote = revisionsCount > 0 ? ` · ${revisionsCount} historical revision${revisionsCount === 1 ? "" : "s"} logged` : "";
