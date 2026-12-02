@@ -13,7 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/country")({
-  head: () => pageHead("Country Detail", "Import quantity, statistical value and unit value for any origin and EU destination."),
+  head: () => pageHead("GOES Country Detail", "GOES import quantity, statistical value and unit value for any origin and EU destination."),
   component: Country,
 });
 
@@ -23,7 +23,7 @@ function Country() {
   const [view, setView] = useState<"series" | "monthly" | "annual">("series");
   return (
     <>
-      <PageHeader title="Country Detail" description="Quantity and price for one origin into one destination: net mass (t), statistical value (EUR) and weighted unit value (EUR/t)." />
+      <PageHeader title="GOES Country Detail" description="Quantity and price for one origin into one destination: net mass (t), statistical value (EUR) and weighted unit value (EUR/t)." />
       <div className="mb-6 flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2">Origin
           <Select value={origin} onValueChange={setOrigin}><SelectTrigger className="h-8 w-48"><SelectValue /></SelectTrigger>

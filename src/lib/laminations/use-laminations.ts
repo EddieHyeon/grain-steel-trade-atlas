@@ -6,7 +6,7 @@ import { LAMINATION_ORIGINS } from "./constants";
 import { getLaminationsData } from "./laminations.functions";
 
 export const laminationsQuery = queryOptions({
-  queryKey: ["laminations-data", "85049013-85049017"],
+  queryKey: ["laminations-data", "85049013-85049017", "all-eu"],
   queryFn: () => getLaminationsData(),
   staleTime: 60 * 60 * 1000,
 });

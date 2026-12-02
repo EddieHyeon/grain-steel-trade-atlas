@@ -15,9 +15,10 @@ const NAV = [
   { to: "/origins", label: "EU GOES Imports by Origin", icon: Globe2 },
   { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
-  { to: "/country", label: "Country Detail", icon: Factory },
+  { to: "/country", label: "GOES Country Detail", icon: Factory },
   { to: "/laminations-overview", label: "Laminations & Cores Overview", icon: LayoutDashboard },
   { to: "/laminations", label: "EU Laminations and Cores Imports by Origin", icon: Layers },
+  { to: "/laminations-country", label: "Laminations & Cores Country Detail", icon: Factory },
   { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
   { to: "/report", label: "Monthly Report Generator", icon: FileText },
@@ -26,7 +27,8 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isQuota = pathname === "/quota";
-  const isLaminations = pathname === "/laminations" || pathname === "/laminations-overview";
+  const isLaminations =
+    pathname === "/laminations" || pathname === "/laminations-overview" || pathname === "/laminations-country";
   const { data, end, filters } = useGoes();
   const { refresh, busy } = useRefresh();
   const lam = useLaminations(isLaminations);

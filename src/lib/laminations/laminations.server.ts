@@ -1,4 +1,4 @@
-import { API_BASE, DATASET, EXTRA_EU, START_PERIOD } from "@/lib/goes/constants";
+import { API_BASE, DATASET, EXTRA_EU, REPORTERS, START_PERIOD } from "@/lib/goes/constants";
 import { parseJsonStat } from "@/lib/goes/eurostat.server";
 import type { GoesDataset } from "@/lib/goes/types";
 import { LAMINATION_ORIGINS, LAMINATION_PRODUCTS } from "./constants";
@@ -11,8 +11,9 @@ export function buildLaminationsUrl(): string {
     flow: "1",
     sinceTimePeriod: START_PERIOD,
   });
-  q.append("reporter", "EU");
+  REPORTERS.forEach((r) => q.append("reporter", r));
   LAMINATION_ORIGINS.forEach((p) => q.append("partner", p));
+  q.append("partner", EXTRA_EU);
   q.append("partner", "EXT_EU");
   LAMINATION_PRODUCTS.forEach((p) => q.append("product", p));
   q.append("indicators", "QUANTITY_IN_100KG");

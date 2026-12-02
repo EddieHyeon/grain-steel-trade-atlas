@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { EXTRA_EU, OTHER } from "@/lib/goes/constants";
+import { EXTRA_EU, OTHER, REPORTERS } from "@/lib/goes/constants";
 import { Engine } from "@/lib/goes/engine";
 import type { GoesDataset } from "@/lib/goes/types";
 import { LAMINATION_CN, LAMINATION_ORIGINS, LAMINATION_PRODUCTS } from "@/lib/laminations/constants";
 import { buildLaminationsUrl } from "@/lib/laminations/laminations.server";
 
 describe("Laminations & Cores (CN 85049013 / 85049017)", () => {
-  it("queries Eurostat Comext DS-045409 strictly for EU-27 imports of CN 85049013 and 85049017", () => {
+  it("queries Eurostat Comext DS-045409 strictly for EU and member-state imports of CN 85049013 and 85049017", () => {
     const url = new URL(buildLaminationsUrl());
     expect(url.pathname).toContain("/DS-045409");
     expect(url.searchParams.get("flow")).toBe("1");
-    expect(url.searchParams.getAll("reporter")).toEqual(["EU"]);
+    expect(url.searchParams.getAll("reporter")).toEqual([...REPORTERS]);
     expect(url.searchParams.getAll("product")).toEqual([...LAMINATION_PRODUCTS]);
-    expect(url.searchParams.getAll("partner")).toEqual([...LAMINATION_ORIGINS, "EXT_EU"]);
+    expect(url.searchParams.getAll("partner")).toEqual([...LAMINATION_ORIGINS, EXTRA_EU, "EXT_EU"]);
   });
 
   it("computes Other origins by subtracting lamination origins rather than GOES origins", () => {
