@@ -38,4 +38,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/laminations-country");
   });
+
+  it("matches a page for /swiss-country instead of falling back to not found", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/swiss-country");
+
+    expect(matches.at(-1)?.routeId).toBe("/swiss-country");
+  });
 });

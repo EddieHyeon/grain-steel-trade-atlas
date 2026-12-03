@@ -22,6 +22,7 @@ export type Database = {
           name: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           adjective?: string | null
           code: string
@@ -53,6 +54,7 @@ export type Database = {
           status: string
           trigger_source: string
         }
+        ComputedFields: never
         Insert: {
           cleaned_rows_count?: number
           completed_at?: string | null
@@ -96,6 +98,7 @@ export type Database = {
           refresh_id: string | null
           reporter_code: string
         }
+        ComputedFields: never
         Insert: {
           after_value?: number | null
           before_value?: number | null
@@ -151,6 +154,7 @@ export type Database = {
           tonnes: number | null
           unit_value_eur_per_t: number | null
         }
+        ComputedFields: never
         Insert: {
           data_status?: string
           extracted_at?: string
@@ -230,6 +234,7 @@ export type Database = {
           reporter_code: string
           value_in_euros: number | null
         }
+        ComputedFields: never
         Insert: {
           dataset?: string
           eurostat_updated?: string | null
@@ -308,6 +313,7 @@ export type Database = {
           updated_at: string
           weighted_unit_value_eur_per_t: number | null
         }
+        ComputedFields: never
         Insert: {
           cn_codes_reported?: number
           partner_code: string
@@ -354,6 +360,7 @@ export type Database = {
           label: string
           width_category: string
         }
+        ComputedFields: never
         Insert: {
           cn_code: string
           description: string
@@ -383,6 +390,7 @@ export type Database = {
           sort_order: number
           source_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hs_cn_code: string
@@ -421,6 +429,7 @@ export type Database = {
           period_start: string
           reference_period_days: number
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           is_public?: boolean
@@ -439,15 +448,16 @@ export type Database = {
       }
       quota_retrieval_logs: {
         Row: {
-          errors: Json
+          errors: NonNullable<Json>
           failure_count: number
           id: string
           started_at: string
           success_count: number
           trigger: string
         }
+        ComputedFields: never
         Insert: {
-          errors?: Json
+          errors?: NonNullable<Json>
           failure_count?: number
           id?: string
           started_at?: string
@@ -455,7 +465,7 @@ export type Database = {
           trigger: string
         }
         Update: {
-          errors?: Json
+          errors?: NonNullable<Json>
           failure_count?: number
           id?: string
           started_at?: string
@@ -483,6 +493,7 @@ export type Database = {
           utilized_tonnes: number
           validation_notes: string[]
         }
+        ComputedFields: never
         Insert: {
           allocation_id: string
           awaiting_allocation_tonnes?: number | null
@@ -539,6 +550,7 @@ export type Database = {
           id: string
           reporting_month: string
         }
+        ComputedFields: never
         Insert: {
           cn_filter?: string
           data_extracted_at?: string | null
@@ -559,6 +571,43 @@ export type Database = {
         }
         Relationships: []
       }
+      swiss_impex_imports: {
+        Row: {
+          net_mass_kg: number | null
+          partner_code: string
+          period: string
+          product_code: string
+          source_dataset: string
+          source_updated_at: string
+          statistical_value_chf: number | null
+          statistical_value_eur: number | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          net_mass_kg?: number | null
+          partner_code: string
+          period: string
+          product_code: string
+          source_dataset?: string
+          source_updated_at: string
+          statistical_value_chf?: number | null
+          statistical_value_eur?: number | null
+          status?: string
+        }
+        Update: {
+          net_mass_kg?: number | null
+          partner_code?: string
+          period?: string
+          product_code?: string
+          source_dataset?: string
+          source_updated_at?: string
+          statistical_value_chf?: number | null
+          statistical_value_eur?: number | null
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       public_quota_retrieval_status: {
@@ -567,6 +616,7 @@ export type Database = {
           started_at: string | null
           success_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       public_refresh_history: {
@@ -584,6 +634,7 @@ export type Database = {
           status: string | null
           trigger_source: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       public_report_history: {
@@ -596,6 +647,7 @@ export type Database = {
           id: string | null
           reporting_month: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       public_revision_history: {
@@ -610,6 +662,7 @@ export type Database = {
           product_code: string | null
           reporter_code: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }

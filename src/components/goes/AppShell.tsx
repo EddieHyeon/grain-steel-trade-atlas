@@ -4,6 +4,7 @@ import { BarChart3, Factory, FileText, Flag, Gauge, Globe2, Layers, LayoutDashbo
 import { toast } from "sonner";
 import { useGoes, useRefresh } from "@/lib/goes/use-goes";
 import { useLaminations, useRefreshLaminations } from "@/lib/laminations/use-laminations";
+import { useSwissGoes } from "@/lib/swiss/use-swiss";
 import { laminationCnLabel, type LaminationCnFilter } from "@/lib/laminations/constants";
 import { monthLong, type CnFilter } from "@/lib/goes/engine";
 import { fmtDate } from "@/lib/goes/format";
@@ -16,6 +17,7 @@ const NAV = [
   { to: "/china", label: "China Destination Analysis", icon: BarChart3 },
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
   { to: "/country", label: "GOES Country Detail", icon: Factory },
+  { to: "/swiss-country", label: "CH GOES Imports by Origin", icon: Factory },
   { to: "/laminations-overview", label: "Laminations & Cores Overview", icon: LayoutDashboard },
   { to: "/laminations", label: "EU Laminations and Cores Imports by Origin", icon: Layers },
   { to: "/laminations-country", label: "Laminations & Cores Country Detail", icon: Factory },
@@ -27,21 +29,25 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isQuota = pathname === "/quota";
+  const isSwiss = pathname === "/swiss-country";
   const isLaminations =
     pathname === "/laminations" || pathname === "/laminations-overview" || pathname === "/laminations-country";
   const { data, end, filters } = useGoes();
   const { refresh, busy } = useRefresh();
   const lam = useLaminations(isLaminations);
   const lamRefresh = useRefreshLaminations();
-  const activeData = isLaminations ? lam.data : data;
-  const activeEnd = isLaminations ? lam.end : end;
+  const swiss = useSwissGoes(isSwiss);
+  const activeData = isSwiss ? swiss.data : isLaminations ? lam.data : data;
+  const activeEnd = isSwiss ? swiss.end : isLaminations ? lam.end : end;
   const activeBusy = isLaminations ? lamRefresh.busy : busy;
   const months = activeData ? [...activeData.periods].reverse() : [];
   return (
     <div className="flex min-h-screen bg-muted/40">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b border-sidebar-border px-5 py-5">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">{isQuota ? "European Commission TARIC" : "Eurostat Comext"}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">
+            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : "Eurostat Comext"}
+          </div>
           <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
         </div>
         <nav className="flex-1 space-y-0.5 p-3">
@@ -56,6 +62,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="border-t border-sidebar-border p-4 text-[11px] leading-relaxed opacity-70">
           {isQuota ? (
             <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</>
+          ) : isSwiss ? (
+            <>Swiss-Impex · Imports into CH<br />HS 7225.11 + 7226.11</>
           ) : isLaminations ? (
             <>Imports only · {laminationCnLabel(filters.lamCn)}<br />Dataset DS-045409</>
           ) : (
@@ -99,8 +107,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
-            {activeData && <span>Eurostat update {fmtDate(activeData.eurostatUpdated)} · extracted {fmtDate(activeData.extractedAt)}</span>}
-            <Button size="sm" variant="outline" disabled={activeBusy} onClick={async () => {
+            {isSwiss ? (
+              activeData && <span>Swiss-Impex (BAZG) update {fmtDate(activeData.eurostatUpdated)}</span>
+            ) : (
+              <>
+                {activeData && <span>Eurostat update {fmtDate(activeData.eurostatUpdated)} · extracted {fmtDate(activeData.extractedAt)}</span>}
+                <Button size="sm" variant="outline" disabled={activeBusy} onClick={async () => {
               try {
                 if (isLaminations) {
                   const dataset = await lamRefresh.refresh();
@@ -114,6 +126,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             }}>
               <RefreshCw className={`mr-1 h-3.5 w-3.5 ${activeBusy ? "animate-spin" : ""}`} /> Refresh Eurostat Data
             </Button>
+              </>
+            )}
           </div>
           </>}
         </header>
