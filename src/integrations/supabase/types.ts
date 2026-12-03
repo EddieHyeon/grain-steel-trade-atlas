@@ -571,6 +571,46 @@ export type Database = {
         }
         Relationships: []
       }
+      serbia_comtrade_imports: {
+        Row: {
+          is_public: boolean
+          net_mass_kg: number | null
+          partner_code: string
+          period: string
+          product_code: string
+          source_dataset: string
+          source_updated_at: string
+          statistical_value_eur: number | null
+          statistical_value_usd: number | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          is_public?: boolean
+          net_mass_kg?: number | null
+          partner_code: string
+          period: string
+          product_code: string
+          source_dataset?: string
+          source_updated_at?: string
+          statistical_value_eur?: number | null
+          statistical_value_usd?: number | null
+          status?: string
+        }
+        Update: {
+          is_public?: boolean
+          net_mass_kg?: number | null
+          partner_code?: string
+          period?: string
+          product_code?: string
+          source_dataset?: string
+          source_updated_at?: string
+          statistical_value_eur?: number | null
+          statistical_value_usd?: number | null
+          status?: string
+        }
+        Relationships: []
+      }
       swiss_impex_imports: {
         Row: {
           is_public: boolean

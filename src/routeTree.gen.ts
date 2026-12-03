@@ -19,6 +19,7 @@ import { Route as LaminationsOverviewRouteImport } from './routes/laminations-ov
 import { Route as OriginsRouteImport } from './routes/origins'
 import { Route as QuotaRouteImport } from './routes/quota'
 import { Route as ReportRouteImport } from './routes/report'
+import { Route as SerbiaCountryRouteImport } from './routes/serbia-country'
 import { Route as SwissCountryRouteImport } from './routes/swiss-country'
 import { Route as ValidationRouteImport } from './routes/validation'
 
@@ -72,6 +73,11 @@ const ReportRoute = ReportRouteImport.update({
   path: '/report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SerbiaCountryRoute = SerbiaCountryRouteImport.update({
+  id: '/serbia-country',
+  path: '/serbia-country',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SwissCountryRoute = SwissCountryRouteImport.update({
   id: '/swiss-country',
   path: '/swiss-country',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/origins': typeof OriginsRoute
   '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
+  '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
   '/validation': typeof ValidationRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/origins': typeof OriginsRoute
   '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
+  '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
   '/validation': typeof ValidationRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/origins': typeof OriginsRoute
   '/quota': typeof QuotaRoute
   '/report': typeof ReportRoute
+  '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
   '/validation': typeof ValidationRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/origins'
     | '/quota'
     | '/report'
+    | '/serbia-country'
     | '/swiss-country'
     | '/validation'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/origins'
     | '/quota'
     | '/report'
+    | '/serbia-country'
     | '/swiss-country'
     | '/validation'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/origins'
     | '/quota'
     | '/report'
+    | '/serbia-country'
     | '/swiss-country'
     | '/validation'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   OriginsRoute: typeof OriginsRoute
   QuotaRoute: typeof QuotaRoute
   ReportRoute: typeof ReportRoute
+  SerbiaCountryRoute: typeof SerbiaCountryRoute
   SwissCountryRoute: typeof SwissCountryRoute
   ValidationRoute: typeof ValidationRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/serbia-country': {
+      id: '/serbia-country'
+      path: '/serbia-country'
+      fullPath: '/serbia-country'
+      preLoaderRoute: typeof SerbiaCountryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/swiss-country': {
       id: '/swiss-country'
       path: '/swiss-country'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   OriginsRoute: OriginsRoute,
   QuotaRoute: QuotaRoute,
   ReportRoute: ReportRoute,
+  SerbiaCountryRoute: SerbiaCountryRoute,
   SwissCountryRoute: SwissCountryRoute,
   ValidationRoute: ValidationRoute,
 }

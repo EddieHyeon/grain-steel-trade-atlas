@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useGoes, useRefresh } from "@/lib/goes/use-goes";
 import { useLaminations, useRefreshLaminations } from "@/lib/laminations/use-laminations";
 import { useSwissGoes } from "@/lib/swiss/use-swiss";
+import { useSerbiaGoes, useSyncSerbia } from "@/lib/serbia/use-serbia";
 import { laminationCnLabel, type LaminationCnFilter } from "@/lib/laminations/constants";
 import { monthLong, type CnFilter } from "@/lib/goes/engine";
 import { fmtDate } from "@/lib/goes/format";
@@ -18,6 +19,7 @@ const NAV = [
   { to: "/italy", label: "Italy Import Analysis", icon: Flag },
   { to: "/country", label: "GOES Country Detail", icon: Factory },
   { to: "/swiss-country", label: "CH GOES Imports by Origin", icon: Factory },
+  { to: "/serbia-country", label: "Serbia GOES Imports by Origin", icon: Factory },
   { to: "/laminations-overview", label: "Laminations & Cores Overview", icon: LayoutDashboard },
   { to: "/laminations", label: "EU Laminations and Cores Imports by Origin", icon: Layers },
   { to: "/laminations-country", label: "Laminations & Cores Country Detail", icon: Factory },
@@ -30,6 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isQuota = pathname === "/quota";
   const isSwiss = pathname === "/swiss-country";
+  const isSerbia = pathname === "/serbia-country";
   const isLaminations =
     pathname === "/laminations" || pathname === "/laminations-overview" || pathname === "/laminations-country";
   const { data, end, filters } = useGoes();
@@ -37,16 +40,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lam = useLaminations(isLaminations);
   const lamRefresh = useRefreshLaminations();
   const swiss = useSwissGoes(isSwiss);
-  const activeData = isSwiss ? swiss.data : isLaminations ? lam.data : data;
-  const activeEnd = isSwiss ? swiss.end : isLaminations ? lam.end : end;
-  const activeBusy = isLaminations ? lamRefresh.busy : busy;
+  const serbia = useSerbiaGoes(isSerbia);
+  const serbiaSync = useSyncSerbia();
+  const activeData = isSerbia ? serbia.data : isSwiss ? swiss.data : isLaminations ? lam.data : data;
+  const activeEnd = isSerbia ? serbia.end : isSwiss ? swiss.end : isLaminations ? lam.end : end;
+  const activeBusy = isSerbia ? serbiaSync.busy : isLaminations ? lamRefresh.busy : busy;
   const months = activeData ? [...activeData.periods].reverse() : [];
   return (
     <div className="flex min-h-screen bg-muted/40">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b border-sidebar-border px-5 py-5">
           <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">
-            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : "Eurostat Comext"}
+            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : "Eurostat Comext"}
           </div>
           <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
         </div>
@@ -64,6 +69,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</>
           ) : isSwiss ? (
             <>Swiss-Impex · Imports into CH<br />HS 7225.11 + 7226.11</>
+          ) : isSerbia ? (
+            <>UN Comtrade · Imports into RS<br />HS 7225.11 + 7226.11</>
           ) : isLaminations ? (
             <>Imports only · {laminationCnLabel(filters.lamCn)}<br />Dataset DS-045409</>
           ) : (
@@ -109,6 +116,27 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
             {isSwiss ? (
               activeData && <span>Swiss-Impex (BAZG) update {fmtDate(activeData.eurostatUpdated)}</span>
+            ) : isSerbia ? (
+              <>
+                {activeData && <span>UN Comtrade (RS) update {fmtDate(activeData.eurostatUpdated)}</span>}
+                <Button size="sm" variant="outline" disabled={activeBusy} onClick={async () => {
+                  try {
+                    const res = await serbiaSync.sync();
+                    if (res.rateLimited) {
+                      toast.warning(res.syncedPeriods.length > 0
+                        ? `Synced ${res.syncedPeriods.join(", ")} (${res.rowsUpserted} rows) before UN Comtrade hourly quota paused remaining months.`
+                        : "UN Comtrade hourly public call quota reached — please retry shortly.");
+                    } else if (res.syncedPeriods.length === 0) {
+                      toast.success(`Serbia UN Comtrade data is up to date – latest month ${monthLong(res.dataset.latestPeriod)}`);
+                    } else {
+                      const more = res.remainingMissing > 0 ? ` · ${res.remainingMissing} more month(s) available` : "";
+                      toast.success(`Synced ${res.syncedPeriods.join(", ")} (${res.rowsUpserted} rows)${more}`);
+                    }
+                  } catch (e) { toast.error(`Sync failed: ${(e as Error).message}`); }
+                }}>
+                  <RefreshCw className={`mr-1 h-3.5 w-3.5 ${activeBusy ? "animate-spin" : ""}`} /> Sync UN Comtrade
+                </Button>
+              </>
             ) : (
               <>
                 {activeData && <span>Eurostat update {fmtDate(activeData.eurostatUpdated)} · extracted {fmtDate(activeData.extractedAt)}</span>}
