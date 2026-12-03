@@ -573,6 +573,7 @@ export type Database = {
       }
       swiss_impex_imports: {
         Row: {
+          is_public: boolean
           net_mass_kg: number | null
           partner_code: string
           period: string
@@ -585,6 +586,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          is_public?: boolean
           net_mass_kg?: number | null
           partner_code: string
           period: string
@@ -596,6 +598,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          is_public?: boolean
           net_mass_kg?: number | null
           partner_code?: string
           period?: string

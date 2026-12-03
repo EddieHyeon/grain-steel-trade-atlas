@@ -40,7 +40,7 @@ describe("selected database access boundaries", () => {
     });
   }
 
-  for (const table of ["quota_allocations", "quota_benchmark_settings"]) {
+  for (const table of ["quota_allocations", "quota_benchmark_settings", "swiss_impex_imports"]) {
     it(`returns only explicitly published ${table}`, async () => {
       const response = await readPublic(table, "is_public");
       expect(response.status).toBe(200);
