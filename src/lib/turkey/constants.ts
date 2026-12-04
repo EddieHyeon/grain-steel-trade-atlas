@@ -4,7 +4,7 @@ import type { GoesDataset, Obs } from "@/lib/goes/types";
 
 export const TURKEY_REPORTER = "TR" as const;
 /** Top supplier origins into Türkiye by 2022–2026 GOES import tonnage (TÜİK via UN Comtrade). */
-export const TURKEY_ORIGINS = ["CN", "JP", "CZ", "DE", "KR", "RU", "PL", "IT", "FR", "BG"] as const;
+export const TURKEY_ORIGINS = ["CN", "JP", "RU", "KR", "DE", "FR", "CZ", "PL", "BR", "IN"] as const;
 export const TURKEY_SOURCE_URL = "https://data.tuik.gov.tr/";
 export const TURKEY_COMTRADE_API = "https://comtradeapi.un.org/public/v1/preview/C/M/HS";
 
