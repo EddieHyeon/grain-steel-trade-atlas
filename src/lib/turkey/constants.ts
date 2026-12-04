@@ -14,7 +14,7 @@ export interface TurkeyImportRow {
   period: string;
   net_mass_kg: number | null;
   statistical_value_eur: number | null;
-  source_updated_at: string;
+  source_updated_at: string | null;
 }
 
 export function turkeyOriginLabel(code: string): string {
@@ -44,7 +44,7 @@ export function buildTurkeyDataset(rows: TurkeyImportRow[]): GoesDataset {
       eur: r.statistical_value_eur,
     });
     if (r.period > latestPeriod) latestPeriod = r.period;
-    if (!latestUpdated || r.source_updated_at > latestUpdated) latestUpdated = r.source_updated_at;
+    if (r.source_updated_at && (!latestUpdated || r.source_updated_at > latestUpdated)) latestUpdated = r.source_updated_at;
 
     const tk = `${r.product_code}|${r.period}`;
     const cur = totals.get(tk) ?? { product: r.product_code, period: r.period, kg: 0, eur: 0 };

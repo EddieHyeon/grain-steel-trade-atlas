@@ -651,6 +651,46 @@ export type Database = {
         }
         Relationships: []
       }
+      turkey_comtrade_imports: {
+        Row: {
+          is_public: boolean
+          net_mass_kg: number | null
+          partner_code: string
+          period: string
+          product_code: string
+          source_dataset: string | null
+          source_updated_at: string | null
+          statistical_value_eur: number | null
+          statistical_value_usd: number | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          is_public?: boolean
+          net_mass_kg?: number | null
+          partner_code: string
+          period: string
+          product_code: string
+          source_dataset?: string | null
+          source_updated_at?: string | null
+          statistical_value_eur?: number | null
+          statistical_value_usd?: number | null
+          status?: string | null
+        }
+        Update: {
+          is_public?: boolean
+          net_mass_kg?: number | null
+          partner_code?: string
+          period?: string
+          product_code?: string
+          source_dataset?: string | null
+          source_updated_at?: string | null
+          statistical_value_eur?: number | null
+          statistical_value_usd?: number | null
+          status?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       public_quota_retrieval_status: {

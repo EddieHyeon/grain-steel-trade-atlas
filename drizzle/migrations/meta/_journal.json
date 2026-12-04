@@ -50,6 +50,13 @@
       "when": 1796293655699,
       "tag": "0006_create_serbia_comtrade_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796382959798,
+      "tag": "0007_create_turkey_comtrade_imports",
+      "breakpoints": true
     }
   ]
 }
