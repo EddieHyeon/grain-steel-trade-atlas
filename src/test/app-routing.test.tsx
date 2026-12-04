@@ -54,4 +54,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/serbia-country");
   });
+
+  it("matches a page for /turkey-country instead of falling back to not found", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/turkey-country");
+
+    expect(matches.at(-1)?.routeId).toBe("/turkey-country");
+  });
 });
