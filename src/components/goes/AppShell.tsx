@@ -7,6 +7,7 @@ import { useLaminations, useRefreshLaminations } from "@/lib/laminations/use-lam
 import { useSwissGoes } from "@/lib/swiss/use-swiss";
 import { useSerbiaGoes, useSyncSerbia } from "@/lib/serbia/use-serbia";
 import { useTurkeyGoes, useSyncTurkey } from "@/lib/turkey/use-turkey";
+import { useTurkeyLaminations, useSyncTurkeyLaminations } from "@/lib/turkey-laminations/use-turkey-laminations";
 import { laminationCnLabel, type LaminationCnFilter } from "@/lib/laminations/constants";
 import { monthLong, type CnFilter } from "@/lib/goes/engine";
 import { fmtDate } from "@/lib/goes/format";
@@ -25,6 +26,7 @@ const NAV = [
   { to: "/laminations-overview", label: "Laminations & Cores Overview", icon: LayoutDashboard },
   { to: "/laminations", label: "EU Laminations and Cores Imports by Origin", icon: Layers },
   { to: "/laminations-country", label: "Laminations & Cores Country Detail", icon: Factory },
+  { to: "/turkey-laminations-country", label: "Türkiye Laminations & Cores Country Detail", icon: Factory },
   { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
   { to: "/report", label: "Monthly Report Generator", icon: FileText },
@@ -35,6 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isQuota = pathname === "/quota";
   const isSwiss = pathname === "/swiss-country";
   const isSerbia = pathname === "/serbia-country";
+  const isTurkeyLaminations = pathname === "/turkey-laminations-country";
   const isTurkey = pathname === "/turkey-country";
   const isLaminations =
     pathname === "/laminations" || pathname === "/laminations-overview" || pathname === "/laminations-country";
@@ -47,16 +50,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const serbiaSync = useSyncSerbia();
   const turkey = useTurkeyGoes(isTurkey);
   const turkeySync = useSyncTurkey();
-  const activeData = isTurkey ? turkey.data : isSerbia ? serbia.data : isSwiss ? swiss.data : isLaminations ? lam.data : data;
-  const activeEnd = isTurkey ? turkey.end : isSerbia ? serbia.end : isSwiss ? swiss.end : isLaminations ? lam.end : end;
-  const activeBusy = isTurkey ? turkeySync.busy : isSerbia ? serbiaSync.busy : isLaminations ? lamRefresh.busy : busy;
+  const turkeyLam = useTurkeyLaminations(isTurkeyLaminations);
+  const turkeyLamSync = useSyncTurkeyLaminations();
+  const activeData = isTurkeyLaminations ? turkeyLam.data : isTurkey ? turkey.data : isSerbia ? serbia.data : isSwiss ? swiss.data : isLaminations ? lam.data : data;
+  const activeEnd = isTurkeyLaminations ? turkeyLam.end : isTurkey ? turkey.end : isSerbia ? serbia.end : isSwiss ? swiss.end : isLaminations ? lam.end : end;
+  const activeBusy = isTurkeyLaminations ? turkeyLamSync.busy : isTurkey ? turkeySync.busy : isSerbia ? serbiaSync.busy : isLaminations ? lamRefresh.busy : busy;
   const months = activeData ? [...activeData.periods].reverse() : [];
   return (
     <div className="flex min-h-screen bg-muted/40">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b border-sidebar-border px-5 py-5">
           <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">
-            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : isTurkey ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
+            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : (isTurkey || isTurkeyLaminations) ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
           </div>
           <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
         </div>
@@ -76,6 +81,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <>Swiss-Impex · Imports into CH<br />HS 7225.11 + 7226.11</>
           ) : isSerbia ? (
             <>UN Comtrade · Imports into RS<br />HS 7225.11 + 7226.11</>
+          ) : isTurkeyLaminations ? (
+            <>UN Comtrade · Imports into TR<br />HS 850490 · Transformer parts</>
           ) : isTurkey ? (
             <>UN Comtrade · Imports into TR<br />HS 7225.11 + 7226.11</>
           ) : isLaminations ? (
@@ -99,8 +106,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Select>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">CN code</span>
-            {isLaminations ? (
+            <span className="text-muted-foreground">{isTurkeyLaminations ? "HS code" : "CN code"}</span>
+            {isTurkeyLaminations ? <span className="text-sm font-medium">850490 (Transformer parts)</span> : isLaminations ? (
               <Select value={filters.lamCn} onValueChange={(v) => filters.setLamCn(v as LaminationCnFilter)}>
                 <SelectTrigger className="h-8 w-64"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -144,11 +151,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <RefreshCw className={`mr-1 h-3.5 w-3.5 ${activeBusy ? "animate-spin" : ""}`} /> Sync UN Comtrade
                 </Button>
               </>
-            ) : isTurkey ? (
+            ) : (isTurkey || isTurkeyLaminations) ? (
               <>
                 {activeData && <span>UN Comtrade (TR) update {fmtDate(activeData.eurostatUpdated)}</span>}
                 <Button size="sm" variant="outline" disabled={activeBusy} onClick={async () => {
                   try {
+                    if (isTurkeyLaminations) {
+                      const res = await turkeyLamSync.sync();
+                      if (res.rateLimited) toast.warning("UN Comtrade public request limit reached. Stored figures are retained.");
+                      else if (res.unavailable.length) toast.warning(`No published data or monthly exchange rate for ${res.unavailable.join(", ")}. Stored figures are retained.`);
+                      else toast.success(res.synced.length ? `Updated ${res.synced.join(", ")}` : "Türkiye transformer-parts data is up to date.");
+                      return;
+                    }
                     const res = await turkeySync.sync();
                     if (res.rateLimited) {
                       toast.warning(res.syncedPeriods.length > 0

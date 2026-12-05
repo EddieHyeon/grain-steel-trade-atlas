@@ -691,6 +691,46 @@ export type Database = {
         }
         Relationships: []
       }
+      turkey_comtrade_laminations_imports: {
+        Row: {
+          id: string
+          is_public: boolean
+          net_mass_kg: number | null
+          partner_code: string
+          period: string
+          product_code: string
+          source_dataset: string
+          source_updated_at: string | null
+          statistical_value_eur: number | null
+          statistical_value_usd: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          is_public?: boolean
+          net_mass_kg?: number | null
+          partner_code: string
+          period: string
+          product_code?: string
+          source_dataset?: string
+          source_updated_at?: string | null
+          statistical_value_eur?: number | null
+          statistical_value_usd?: number | null
+        }
+        Update: {
+          id?: string
+          is_public?: boolean
+          net_mass_kg?: number | null
+          partner_code?: string
+          period?: string
+          product_code?: string
+          source_dataset?: string
+          source_updated_at?: string | null
+          statistical_value_eur?: number | null
+          statistical_value_usd?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       public_quota_retrieval_status: {

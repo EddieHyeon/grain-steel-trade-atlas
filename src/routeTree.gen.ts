@@ -22,6 +22,7 @@ import { Route as ReportRouteImport } from './routes/report'
 import { Route as SerbiaCountryRouteImport } from './routes/serbia-country'
 import { Route as SwissCountryRouteImport } from './routes/swiss-country'
 import { Route as TurkeyCountryRouteImport } from './routes/turkey-country'
+import { Route as TurkeyLaminationsCountryRouteImport } from './routes/turkey-laminations-country'
 import { Route as ValidationRouteImport } from './routes/validation'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +90,12 @@ const TurkeyCountryRoute = TurkeyCountryRouteImport.update({
   path: '/turkey-country',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TurkeyLaminationsCountryRoute =
+  TurkeyLaminationsCountryRouteImport.update({
+    id: '/turkey-laminations-country',
+    path: '/turkey-laminations-country',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ValidationRoute = ValidationRouteImport.update({
   id: '/validation',
   path: '/validation',
@@ -109,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
   '/turkey-country': typeof TurkeyCountryRoute
+  '/turkey-laminations-country': typeof TurkeyLaminationsCountryRoute
   '/validation': typeof ValidationRoute
 }
 export interface FileRoutesByTo {
@@ -125,6 +133,7 @@ export interface FileRoutesByTo {
   '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
   '/turkey-country': typeof TurkeyCountryRoute
+  '/turkey-laminations-country': typeof TurkeyLaminationsCountryRoute
   '/validation': typeof ValidationRoute
 }
 export interface FileRoutesById {
@@ -142,6 +151,7 @@ export interface FileRoutesById {
   '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
   '/turkey-country': typeof TurkeyCountryRoute
+  '/turkey-laminations-country': typeof TurkeyLaminationsCountryRoute
   '/validation': typeof ValidationRoute
 }
 export interface FileRouteTypes {
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/serbia-country'
     | '/swiss-country'
     | '/turkey-country'
+    | '/turkey-laminations-country'
     | '/validation'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/serbia-country'
     | '/swiss-country'
     | '/turkey-country'
+    | '/turkey-laminations-country'
     | '/validation'
   id:
     | '__root__'
@@ -192,6 +204,7 @@ export interface FileRouteTypes {
     | '/serbia-country'
     | '/swiss-country'
     | '/turkey-country'
+    | '/turkey-laminations-country'
     | '/validation'
   fileRoutesById: FileRoutesById
 }
@@ -209,6 +222,7 @@ export interface RootRouteChildren {
   SerbiaCountryRoute: typeof SerbiaCountryRoute
   SwissCountryRoute: typeof SwissCountryRoute
   TurkeyCountryRoute: typeof TurkeyCountryRoute
+  TurkeyLaminationsCountryRoute: typeof TurkeyLaminationsCountryRoute
   ValidationRoute: typeof ValidationRoute
 }
 
@@ -305,6 +319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TurkeyCountryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/turkey-laminations-country': {
+      id: '/turkey-laminations-country'
+      path: '/turkey-laminations-country'
+      fullPath: '/turkey-laminations-country'
+      preLoaderRoute: typeof TurkeyLaminationsCountryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/validation': {
       id: '/validation'
       path: '/validation'
@@ -329,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   SerbiaCountryRoute: SerbiaCountryRoute,
   SwissCountryRoute: SwissCountryRoute,
   TurkeyCountryRoute: TurkeyCountryRoute,
+  TurkeyLaminationsCountryRoute: TurkeyLaminationsCountryRoute,
   ValidationRoute: ValidationRoute,
 }
 export const routeTree = rootRouteImport

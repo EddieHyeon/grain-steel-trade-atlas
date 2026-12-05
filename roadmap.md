@@ -10,3 +10,7 @@
 # Selected security findings
 - [x] Restrict the six selected tables and expose only safe, bounded history summaries.
 - [x] Verify database access and affected pages, then mark only the selected findings fixed.
+# Türkiye Laminations & Cores Country Detail
+- [ ] Retrieve official HS 850490 imports and monthly ECB EUR conversion; keep broader classification explicit.
+- [ ] Add isolated published-only storage, bounded refresh, and matching country detail tab.
+- [ ] Verify real data, filters, annual/monthly calculations, and desktop/mobile layout.
