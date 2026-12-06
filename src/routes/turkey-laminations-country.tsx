@@ -32,7 +32,7 @@ function TurkeyLaminationsCountry() {
   const [origin, setOrigin] = useState<string>(EXTRA_EU);
   const dest = "TR";
   const [view, setView] = useState<"series" | "monthly" | "annual">("series");
-  const { engine, end, isLoading, error, refetch, origins } = useTurkeyLaminations();
+  const { data, engine, end, isLoading, error, refetch, origins } = useTurkeyLaminations();
   const cnLabel = "HS 850490";
   const prodTitle = "transformer parts";
 
@@ -43,6 +43,9 @@ function TurkeyLaminationsCountry() {
         description={`Official TÜİK / UN Comtrade imports into Türkiye (${cnLabel}): net mass (t), statistical value (EUR via monthly ECB rates) and weighted unit value (EUR/t).`}
       />
       <p className="mb-4 text-xs text-muted-foreground">HS 850490 covers parts of transformers, static converters and inductors; it is broader than EU CN 85049013 / 85049017. Separate figures for these EU codes are not available from Comtrade.</p>
+      {data && new Set(data.obs.filter(r => r.partner === EXTRA_EU).map(r => r.period)).size < data.periods.length && (
+        <p className="mb-4 text-sm text-destructive">Historical coverage is incomplete. Annual and YTD figures include loaded months only; comparisons remain provisional until the missing months are retrieved.</p>
+      )}
       <div className="mb-6 flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2">Origin
           <Select value={origin} onValueChange={setOrigin}><SelectTrigger className="h-8 w-48"><SelectValue /></SelectTrigger>
