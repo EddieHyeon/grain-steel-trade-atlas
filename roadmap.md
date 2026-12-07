@@ -11,8 +11,8 @@
 - [x] Restrict the six selected tables and expose only safe, bounded history summaries.
 - [x] Verify database access and affected pages, then mark only the selected findings fixed.
 # Türkiye Laminations & Cores Country Detail
-- [ ] Verify and retrieve official TÜİK tariff-line imports for 85049013 and 85049017; keep broader HS 850490 figures separate until exact data is available.
-- [ ] Enable exact-code selection and EUR calculations after verifying the source records.
-- [ ] Complete historical HS 850490 coverage; blocked by UN Comtrade public request limits. Loaded official months remain available in EUR, with an incomplete-coverage warning.
+- [x] Retrieve and reconcile 1,507 official TÜİK observations for CN 85049013 and 85049017, January 2022–October 2026; keep broader HS figures separate.
+- [x] Enable both exact codes and combined selection with direct official EUR, shared annual averages, and verified desktop/mobile views.
+- [x] Supersede the partial HS 850490 page with complete verified eight-digit TÜİK coverage; retain legacy Comtrade storage separately.
 - [x] Add isolated published-only storage, bounded refresh, and matching country detail tab.
 - [x] Verify real data, filters, annual/monthly calculations, and desktop/mobile layout.

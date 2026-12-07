@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b border-sidebar-border px-5 py-5">
           <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">
-            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : (isTurkey || isTurkeyLaminations) ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
+            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : isTurkeyLaminations ? "TÜİK · Detailed Foreign Trade" : isTurkey ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
           </div>
           <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
         </div>
@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : isSerbia ? (
             <>UN Comtrade · Imports into RS<br />HS 7225.11 + 7226.11</>
           ) : isTurkeyLaminations ? (
-            <>UN Comtrade · Imports into TR<br />HS 850490 · Transformer parts</>
+            <>TÜİK · Imports into TR<br />CN 85049013 + 85049017</>
           ) : isTurkey ? (
             <>UN Comtrade · Imports into TR<br />HS 7225.11 + 7226.11</>
           ) : isLaminations ? (
@@ -106,8 +106,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Select>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">{isTurkeyLaminations ? "HS code" : "CN code"}</span>
-            {isTurkeyLaminations ? <span className="text-sm font-medium">850490 (Transformer parts)</span> : isLaminations ? (
+            <span className="text-muted-foreground">{"CN code"}</span>
+            {(isTurkeyLaminations || isLaminations) ? (
               <Select value={filters.lamCn} onValueChange={(v) => filters.setLamCn(v as LaminationCnFilter)}>
                 <SelectTrigger className="h-8 w-64"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -151,18 +151,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <RefreshCw className={`mr-1 h-3.5 w-3.5 ${activeBusy ? "animate-spin" : ""}`} /> Sync UN Comtrade
                 </Button>
               </>
-            ) : (isTurkey || isTurkeyLaminations) ? (
+            ) : isTurkeyLaminations ? (
+              <><span>TÜİK update 30 Nov 2026 · verified export</span><Button size="sm" variant="outline" disabled={activeBusy} onClick={async () => { await turkeyLamSync.sync(); toast.success("Verified TÜİK snapshot reloaded. New releases require a new official export."); }}><RefreshCw className="mr-1 h-3.5 w-3.5" /> Reload TÜİK data</Button></>
+            ) : isTurkey ? (
               <>
                 {activeData && <span>UN Comtrade (TR) update {fmtDate(activeData.eurostatUpdated)}</span>}
                 <Button size="sm" variant="outline" disabled={activeBusy} onClick={async () => {
                   try {
-                    if (isTurkeyLaminations) {
-                      const res = await turkeyLamSync.sync();
-                      if (res.rateLimited) toast.warning("UN Comtrade public request limit reached. Stored figures are retained.");
-                      else if (res.unavailable.length) toast.warning(`No published data or monthly exchange rate for ${res.unavailable.join(", ")}. Stored figures are retained.`);
-                      else toast.success(res.synced.length ? `Updated ${res.synced.join(", ")}` : "Türkiye transformer-parts data is up to date.");
-                      return;
-                    }
                     const res = await turkeySync.sync();
                     if (res.rateLimited) {
                       toast.warning(res.syncedPeriods.length > 0

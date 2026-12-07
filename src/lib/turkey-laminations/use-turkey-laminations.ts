@@ -3,14 +3,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { Engine } from "@/lib/goes/engine";
 import { useFilters } from "@/lib/goes/use-goes";
-import { availableOrigins, TR_LAM_PRODUCT } from "./constants";
+import { availableOrigins } from "./constants";
 import { getTurkeyLaminations, syncTurkeyLaminations } from "./turkey-laminations.functions";
-export const turkeyLaminationsQuery = queryOptions({queryKey: ["turkey-laminations"], queryFn: () => getTurkeyLaminations(), staleTime: 3600000});
+export const turkeyLaminationsQuery = queryOptions({queryKey: ["turkey-laminations", "tuik-cn"], queryFn: () => getTurkeyLaminations(), staleTime: 3600000});
 export function useTurkeyLaminations(enabled = true) {
   const q=useQuery({...turkeyLaminationsQuery, enabled});
   const filters=useFilters();
   const origins=useMemo(() => q.data ? availableOrigins(q.data) : [], [q.data]);
-  const engine=useMemo(() => q.data?.obs.length ? new Engine(q.data, TR_LAM_PRODUCT, origins) : null, [q.data, origins]);
+  const engine=useMemo(() => q.data?.obs.length ? new Engine(q.data, filters.lamCn, origins) : null, [q.data, origins, filters.lamCn]);
   const end=filters.month && q.data && filters.month<=q.data.latestPeriod ? filters.month : q.data?.latestPeriod ?? null;
   return {...q, origins, engine, end, filters};
 }
