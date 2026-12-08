@@ -1,6 +1,7 @@
 // Non-mutating live access regression checks. Run with bun --env-file=.env run test.
 import { describe, expect, it } from "vitest";
 import { requiredHistoryValue } from "@/lib/goes/history";
+import { readFileSync } from "node:fs";
 
 async function readPublic(relation: string, select = "*") {
   const url = process.env["VITE_SUPABASE_URL"];
@@ -55,6 +56,26 @@ describe("selected database access boundaries", () => {
       expect(await hidden.json()).toEqual([]);
     });
   }
+
+  it("requires linked allocation publication in the snapshot access policy", () => {
+    const migration = readFileSync("drizzle/migrations/0009_restrict_quota_snapshot_public_reads.sql", "utf8");
+    expect(migration).toContain('DROP POLICY "public read quota snapshots"');
+    expect(migration).toMatch(/FOR SELECT\s+TO anon, authenticated\s+USING\s*\(\s*EXISTS/);
+    expect(migration).toContain("allocation.id = quota_snapshots.allocation_id");
+    expect(migration).toContain("allocation.is_public = true");
+  });
+
+  it("returns quota snapshots only for published allocations", async () => {
+    const allocationsResponse = await readPublic("quota_allocations", "id,is_public");
+    expect(allocationsResponse.status).toBe(200);
+    const allocations: { id: string; is_public: boolean }[] = await allocationsResponse.json();
+    const publishedIds = new Set(allocations.filter((row) => row.is_public).map((row) => row.id));
+    const snapshotsResponse = await readPublic("quota_snapshots", "allocation_id");
+    expect(snapshotsResponse.status).toBe(200);
+    const snapshots: { allocation_id: string }[] = await snapshotsResponse.json();
+    expect(snapshots.length).toBeGreaterThan(0);
+    for (const snapshot of snapshots) expect(publishedIds.has(snapshot.allocation_id)).toBe(true);
+  });
 
   it("rejects missing required history fields instead of fabricating records", () => {
     expect(() => requiredHistoryValue(null)).toThrow("Stored history is unavailable.");
