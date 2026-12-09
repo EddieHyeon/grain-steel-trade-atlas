@@ -16,3 +16,8 @@
 - [x] Supersede the partial HS 850490 page with complete verified eight-digit TÜİK coverage; retain legacy Comtrade storage separately.
 - [x] Add isolated published-only storage, bounded refresh, and matching country detail tab.
 - [x] Verify real data, filters, annual/monthly calculations, and desktop/mobile layout.
+
+# Swiss Laminations & Cores Country Detail
+- [x] Extract and check official Swiss-Impex imports for tariff 8504.9000, January 2022–October 2026.
+- [x] Add the tab with origin selector, views, KPIs, chart and table.
+- [x] Verify tests and the page in the browser.

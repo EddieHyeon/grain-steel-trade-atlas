@@ -10,6 +10,7 @@ describe("App routing", () => {
   it("matches the Türkiye Laminations & Cores country detail page", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/turkey-laminations-country").at(-1)?.routeId).toBe("/turkey-laminations-country");
+    expect(router.matchRoutes("/swiss-laminations-country").at(-1)?.routeId).toBe("/swiss-laminations-country");
   });
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });

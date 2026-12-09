@@ -21,6 +21,7 @@ import { Route as QuotaRouteImport } from './routes/quota'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as SerbiaCountryRouteImport } from './routes/serbia-country'
 import { Route as SwissCountryRouteImport } from './routes/swiss-country'
+import { Route as SwissLaminationsCountryRouteImport } from './routes/swiss-laminations-country'
 import { Route as TurkeyCountryRouteImport } from './routes/turkey-country'
 import { Route as TurkeyLaminationsCountryRouteImport } from './routes/turkey-laminations-country'
 import { Route as ValidationRouteImport } from './routes/validation'
@@ -85,6 +86,11 @@ const SwissCountryRoute = SwissCountryRouteImport.update({
   path: '/swiss-country',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SwissLaminationsCountryRoute = SwissLaminationsCountryRouteImport.update({
+  id: '/swiss-laminations-country',
+  path: '/swiss-laminations-country',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TurkeyCountryRoute = TurkeyCountryRouteImport.update({
   id: '/turkey-country',
   path: '/turkey-country',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/report': typeof ReportRoute
   '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
+  '/swiss-laminations-country': typeof SwissLaminationsCountryRoute
   '/turkey-country': typeof TurkeyCountryRoute
   '/turkey-laminations-country': typeof TurkeyLaminationsCountryRoute
   '/validation': typeof ValidationRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/report': typeof ReportRoute
   '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
+  '/swiss-laminations-country': typeof SwissLaminationsCountryRoute
   '/turkey-country': typeof TurkeyCountryRoute
   '/turkey-laminations-country': typeof TurkeyLaminationsCountryRoute
   '/validation': typeof ValidationRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/report': typeof ReportRoute
   '/serbia-country': typeof SerbiaCountryRoute
   '/swiss-country': typeof SwissCountryRoute
+  '/swiss-laminations-country': typeof SwissLaminationsCountryRoute
   '/turkey-country': typeof TurkeyCountryRoute
   '/turkey-laminations-country': typeof TurkeyLaminationsCountryRoute
   '/validation': typeof ValidationRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/report'
     | '/serbia-country'
     | '/swiss-country'
+    | '/swiss-laminations-country'
     | '/turkey-country'
     | '/turkey-laminations-country'
     | '/validation'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/report'
     | '/serbia-country'
     | '/swiss-country'
+    | '/swiss-laminations-country'
     | '/turkey-country'
     | '/turkey-laminations-country'
     | '/validation'
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/report'
     | '/serbia-country'
     | '/swiss-country'
+    | '/swiss-laminations-country'
     | '/turkey-country'
     | '/turkey-laminations-country'
     | '/validation'
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   ReportRoute: typeof ReportRoute
   SerbiaCountryRoute: typeof SerbiaCountryRoute
   SwissCountryRoute: typeof SwissCountryRoute
+  SwissLaminationsCountryRoute: typeof SwissLaminationsCountryRoute
   TurkeyCountryRoute: typeof TurkeyCountryRoute
   TurkeyLaminationsCountryRoute: typeof TurkeyLaminationsCountryRoute
   ValidationRoute: typeof ValidationRoute
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SwissCountryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/swiss-laminations-country': {
+      id: '/swiss-laminations-country'
+      path: '/swiss-laminations-country'
+      fullPath: '/swiss-laminations-country'
+      preLoaderRoute: typeof SwissLaminationsCountryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/turkey-country': {
       id: '/turkey-country'
       path: '/turkey-country'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportRoute: ReportRoute,
   SerbiaCountryRoute: SerbiaCountryRoute,
   SwissCountryRoute: SwissCountryRoute,
+  SwissLaminationsCountryRoute: SwissLaminationsCountryRoute,
   TurkeyCountryRoute: TurkeyCountryRoute,
   TurkeyLaminationsCountryRoute: TurkeyLaminationsCountryRoute,
   ValidationRoute: ValidationRoute,

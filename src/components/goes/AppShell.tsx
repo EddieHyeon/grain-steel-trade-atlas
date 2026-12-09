@@ -7,6 +7,7 @@ import { useLaminations, useRefreshLaminations } from "@/lib/laminations/use-lam
 import { useSwissGoes } from "@/lib/swiss/use-swiss";
 import { useSerbiaGoes, useSyncSerbia } from "@/lib/serbia/use-serbia";
 import { useTurkeyGoes, useSyncTurkey } from "@/lib/turkey/use-turkey";
+import { useSwissLaminations } from "@/lib/swiss-laminations/use-swiss-laminations";
 import { useTurkeyLaminations, useSyncTurkeyLaminations } from "@/lib/turkey-laminations/use-turkey-laminations";
 import { laminationCnLabel, type LaminationCnFilter } from "@/lib/laminations/constants";
 import { monthLong, type CnFilter } from "@/lib/goes/engine";
@@ -27,6 +28,7 @@ const NAV = [
   { to: "/laminations", label: "EU Laminations and Cores Imports by Origin", icon: Layers },
   { to: "/laminations-country", label: "Laminations & Cores Country Detail", icon: Factory },
   { to: "/turkey-laminations-country", label: "Türkiye Laminations & Cores Country Detail", icon: Factory },
+  { to: "/swiss-laminations-country", label: "Swiss Laminations & Cores Country Detail", icon: Factory },
   { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
   { to: "/report", label: "Monthly Report Generator", icon: FileText },
@@ -36,6 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isQuota = pathname === "/quota";
   const isSwiss = pathname === "/swiss-country";
+  const isSwissLaminations = pathname === "/swiss-laminations-country";
   const isSerbia = pathname === "/serbia-country";
   const isTurkeyLaminations = pathname === "/turkey-laminations-country";
   const isTurkey = pathname === "/turkey-country";
@@ -46,22 +49,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lam = useLaminations(isLaminations);
   const lamRefresh = useRefreshLaminations();
   const swiss = useSwissGoes(isSwiss);
+  const swissLam = useSwissLaminations(isSwissLaminations);
   const serbia = useSerbiaGoes(isSerbia);
   const serbiaSync = useSyncSerbia();
   const turkey = useTurkeyGoes(isTurkey);
   const turkeySync = useSyncTurkey();
   const turkeyLam = useTurkeyLaminations(isTurkeyLaminations);
   const turkeyLamSync = useSyncTurkeyLaminations();
-  const activeData = isTurkeyLaminations ? turkeyLam.data : isTurkey ? turkey.data : isSerbia ? serbia.data : isSwiss ? swiss.data : isLaminations ? lam.data : data;
-  const activeEnd = isTurkeyLaminations ? turkeyLam.end : isTurkey ? turkey.end : isSerbia ? serbia.end : isSwiss ? swiss.end : isLaminations ? lam.end : end;
-  const activeBusy = isTurkeyLaminations ? turkeyLamSync.busy : isTurkey ? turkeySync.busy : isSerbia ? serbiaSync.busy : isLaminations ? lamRefresh.busy : busy;
+  const activeData = isSwissLaminations ? swissLam.data : isTurkeyLaminations ? turkeyLam.data : isTurkey ? turkey.data : isSerbia ? serbia.data : isSwiss ? swiss.data : isLaminations ? lam.data : data;
+  const activeEnd = isSwissLaminations ? swissLam.end : isTurkeyLaminations ? turkeyLam.end : isTurkey ? turkey.end : isSerbia ? serbia.end : isSwiss ? swiss.end : isLaminations ? lam.end : end;
+  const activeBusy = isSwissLaminations ? false : isTurkeyLaminations ? turkeyLamSync.busy : isTurkey ? turkeySync.busy : isSerbia ? serbiaSync.busy : isLaminations ? lamRefresh.busy : busy;
   const months = activeData ? [...activeData.periods].reverse() : [];
   return (
     <div className="flex min-h-screen bg-muted/40">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b border-sidebar-border px-5 py-5">
           <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">
-            {isQuota ? "European Commission TARIC" : isSwiss ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : isTurkeyLaminations ? "TÜİK · Detailed Foreign Trade" : isTurkey ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
+            {isQuota ? "European Commission TARIC" : isSwiss || isSwissLaminations ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : isTurkeyLaminations ? "TÜİK · Detailed Foreign Trade" : isTurkey ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
           </div>
           <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
         </div>
@@ -77,6 +81,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="border-t border-sidebar-border p-4 text-[11px] leading-relaxed opacity-70">
           {isQuota ? (
             <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</>
+          ) : isSwissLaminations ? (
+            <>Swiss-Impex · Imports into CH<br />Swiss tariff 8504.9000</>
           ) : isSwiss ? (
             <>Swiss-Impex · Imports into CH<br />HS 7225.11 + 7226.11</>
           ) : isSerbia ? (
@@ -106,8 +112,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Select>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">{"CN code"}</span>
-            {(isTurkeyLaminations || isLaminations) ? (
+            <span className="text-muted-foreground">{isSwissLaminations ? "Swiss tariff" : "CN code"}</span>
+            {isSwissLaminations ? (
+              <span className="font-medium">8504.9000 (85049013 + 85049017 not split)</span>
+            ) : (isTurkeyLaminations || isLaminations) ? (
               <Select value={filters.lamCn} onValueChange={(v) => filters.setLamCn(v as LaminationCnFilter)}>
                 <SelectTrigger className="h-8 w-64"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -128,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
-            {isSwiss ? (
+            {isSwiss || isSwissLaminations ? (
               activeData && <span>Swiss-Impex (BAZG) update {fmtDate(activeData.eurostatUpdated)}</span>
             ) : isSerbia ? (
               <>
