@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChinaRouteImport } from './routes/china'
+import { Route as ChinaExportOverviewRouteImport } from './routes/china-export-overview'
+import { Route as ChinaLaminationsOverviewRouteImport } from './routes/china-laminations-overview'
 import { Route as CountryRouteImport } from './routes/country'
 import { Route as ItalyRouteImport } from './routes/italy'
+import { Route as JapanExportOverviewRouteImport } from './routes/japan-export-overview'
 import { Route as LaminationsRouteImport } from './routes/laminations'
 import { Route as LaminationsCountryRouteImport } from './routes/laminations-country'
 import { Route as LaminationsOverviewRouteImport } from './routes/laminations-overview'
@@ -36,6 +39,17 @@ const ChinaRoute = ChinaRouteImport.update({
   path: '/china',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChinaExportOverviewRoute = ChinaExportOverviewRouteImport.update({
+  id: '/china-export-overview',
+  path: '/china-export-overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChinaLaminationsOverviewRoute =
+  ChinaLaminationsOverviewRouteImport.update({
+    id: '/china-laminations-overview',
+    path: '/china-laminations-overview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CountryRoute = CountryRouteImport.update({
   id: '/country',
   path: '/country',
@@ -44,6 +58,11 @@ const CountryRoute = CountryRouteImport.update({
 const ItalyRoute = ItalyRouteImport.update({
   id: '/italy',
   path: '/italy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JapanExportOverviewRoute = JapanExportOverviewRouteImport.update({
+  id: '/japan-export-overview',
+  path: '/japan-export-overview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LaminationsRoute = LaminationsRouteImport.update({
@@ -111,8 +130,11 @@ const ValidationRoute = ValidationRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/china': typeof ChinaRoute
+  '/china-export-overview': typeof ChinaExportOverviewRoute
+  '/china-laminations-overview': typeof ChinaLaminationsOverviewRoute
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
+  '/japan-export-overview': typeof JapanExportOverviewRoute
   '/laminations': typeof LaminationsRoute
   '/laminations-country': typeof LaminationsCountryRoute
   '/laminations-overview': typeof LaminationsOverviewRoute
@@ -129,8 +151,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/china': typeof ChinaRoute
+  '/china-export-overview': typeof ChinaExportOverviewRoute
+  '/china-laminations-overview': typeof ChinaLaminationsOverviewRoute
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
+  '/japan-export-overview': typeof JapanExportOverviewRoute
   '/laminations': typeof LaminationsRoute
   '/laminations-country': typeof LaminationsCountryRoute
   '/laminations-overview': typeof LaminationsOverviewRoute
@@ -148,8 +173,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/china': typeof ChinaRoute
+  '/china-export-overview': typeof ChinaExportOverviewRoute
+  '/china-laminations-overview': typeof ChinaLaminationsOverviewRoute
   '/country': typeof CountryRoute
   '/italy': typeof ItalyRoute
+  '/japan-export-overview': typeof JapanExportOverviewRoute
   '/laminations': typeof LaminationsRoute
   '/laminations-country': typeof LaminationsCountryRoute
   '/laminations-overview': typeof LaminationsOverviewRoute
@@ -168,8 +196,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/china'
+    | '/china-export-overview'
+    | '/china-laminations-overview'
     | '/country'
     | '/italy'
+    | '/japan-export-overview'
     | '/laminations'
     | '/laminations-country'
     | '/laminations-overview'
@@ -186,8 +217,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/china'
+    | '/china-export-overview'
+    | '/china-laminations-overview'
     | '/country'
     | '/italy'
+    | '/japan-export-overview'
     | '/laminations'
     | '/laminations-country'
     | '/laminations-overview'
@@ -204,8 +238,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/china'
+    | '/china-export-overview'
+    | '/china-laminations-overview'
     | '/country'
     | '/italy'
+    | '/japan-export-overview'
     | '/laminations'
     | '/laminations-country'
     | '/laminations-overview'
@@ -223,8 +260,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChinaRoute: typeof ChinaRoute
+  ChinaExportOverviewRoute: typeof ChinaExportOverviewRoute
+  ChinaLaminationsOverviewRoute: typeof ChinaLaminationsOverviewRoute
   CountryRoute: typeof CountryRoute
   ItalyRoute: typeof ItalyRoute
+  JapanExportOverviewRoute: typeof JapanExportOverviewRoute
   LaminationsRoute: typeof LaminationsRoute
   LaminationsCountryRoute: typeof LaminationsCountryRoute
   LaminationsOverviewRoute: typeof LaminationsOverviewRoute
@@ -255,6 +295,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChinaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/china-export-overview': {
+      id: '/china-export-overview'
+      path: '/china-export-overview'
+      fullPath: '/china-export-overview'
+      preLoaderRoute: typeof ChinaExportOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/china-laminations-overview': {
+      id: '/china-laminations-overview'
+      path: '/china-laminations-overview'
+      fullPath: '/china-laminations-overview'
+      preLoaderRoute: typeof ChinaLaminationsOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/country': {
       id: '/country'
       path: '/country'
@@ -267,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/italy'
       fullPath: '/italy'
       preLoaderRoute: typeof ItalyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/japan-export-overview': {
+      id: '/japan-export-overview'
+      path: '/japan-export-overview'
+      fullPath: '/japan-export-overview'
+      preLoaderRoute: typeof JapanExportOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/laminations': {
@@ -359,8 +420,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChinaRoute: ChinaRoute,
+  ChinaExportOverviewRoute: ChinaExportOverviewRoute,
+  ChinaLaminationsOverviewRoute: ChinaLaminationsOverviewRoute,
   CountryRoute: CountryRoute,
   ItalyRoute: ItalyRoute,
+  JapanExportOverviewRoute: JapanExportOverviewRoute,
   LaminationsRoute: LaminationsRoute,
   LaminationsCountryRoute: LaminationsCountryRoute,
   LaminationsOverviewRoute: LaminationsOverviewRoute,

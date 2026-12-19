@@ -71,6 +71,20 @@
       "when": 1796711745600,
       "tag": "0009_restrict_quota_snapshot_public_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797673356857,
+      "tag": "0010_add_isolated_export_intelligence",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797673513487,
+      "tag": "0011_preserve_export_matched_mass",
+      "breakpoints": true
     }
   ]
 }

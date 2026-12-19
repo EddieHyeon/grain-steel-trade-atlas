@@ -29,6 +29,9 @@ const NAV = [
   { to: "/laminations-country", label: "Laminations & Cores Country Detail", icon: Factory },
   { to: "/turkey-laminations-country", label: "Türkiye Laminations & Cores Country Detail", icon: Factory },
   { to: "/swiss-laminations-country", label: "Swiss Laminations & Cores Country Detail", icon: Factory },
+  { to: "/japan-export-overview", label: "Japan Export Overview", icon: LayoutDashboard },
+  { to: "/china-export-overview", label: "China Export Overview", icon: LayoutDashboard },
+  { to: "/china-laminations-overview", label: "China Laminations & Cores Export Overview", icon: LayoutDashboard },
   { to: "/quota", label: "Quota Utilization", icon: Gauge },
   { to: "/validation", label: "Data Validation", icon: ShieldCheck },
   { to: "/report", label: "Monthly Report Generator", icon: FileText },
@@ -36,6 +39,7 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isExport = ["/japan-export-overview", "/china-export-overview", "/china-laminations-overview"].includes(pathname);
   const isQuota = pathname === "/quota";
   const isSwiss = pathname === "/swiss-country";
   const isSwissLaminations = pathname === "/swiss-laminations-country";
@@ -65,11 +69,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b border-sidebar-border px-5 py-5">
           <div className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">
-            {isQuota ? "European Commission TARIC" : isSwiss || isSwissLaminations ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : isTurkeyLaminations ? "TÜİK · Detailed Foreign Trade" : isTurkey ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
+            {isExport ? "Japan Customs · China Customs" : isQuota ? "European Commission TARIC" : isSwiss || isSwissLaminations ? "Swiss Customs (BAZG)" : isSerbia ? "UN Comtrade · Serbia (RZS)" : isTurkeyLaminations ? "TÜİK · Detailed Foreign Trade" : isTurkey ? "UN Comtrade · Türkiye (TÜİK)" : "Eurostat Comext"}
           </div>
           <div className="mt-1 text-lg font-semibold leading-tight">EU GOES Import Intelligence</div>
         </div>
-        <nav className="flex-1 space-y-0.5 p-3">
+        <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
               className="flex items-center gap-3 rounded-md px-3 py-2 text-sm opacity-80 hover:bg-sidebar-accent hover:opacity-100"
@@ -79,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="border-t border-sidebar-border p-4 text-[11px] leading-relaxed opacity-70">
-          {isQuota ? (
+          {isExport ? (<>Exports only · tonnes and USD<br />Copied export intelligence</>) : isQuota ? (
             <>Official tariff quota balances<br />GOES · Laminations &amp; Cores</>
           ) : isSwissLaminations ? (
             <>Swiss-Impex · Imports into CH<br />Swiss tariff 8504.9000</>
@@ -103,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="flex w-full gap-2 overflow-x-auto lg:hidden">
             {NAV.map(({ to, label }) => <Link key={to} to={to} className="whitespace-nowrap text-xs text-muted-foreground" activeProps={{ className: "text-primary font-medium" }}>{label}</Link>)}
           </nav>
-          {isQuota ? <div className="text-sm font-medium">EU Tariff Quota Monitor</div> : <>
+          {isExport ? <div className="text-sm font-medium">Export Intelligence · tonnes and USD · filters below</div> : isQuota ? <div className="text-sm font-medium">EU Tariff Quota Monitor</div> : <>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">Reporting month</span>
             <Select value={activeEnd ?? ""} onValueChange={(v) => filters.setMonth(v)}>

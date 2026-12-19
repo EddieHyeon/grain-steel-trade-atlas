@@ -1,0 +1,11 @@
+CREATE FUNCTION public.export_intelligence_agg_v2(p_family text,p_exporter text,p_from date,p_to date,p_dest text,p_hs text,p_port text,p_group text) RETURNS TABLE(grp text,exporter text,tonnes numeric,value_usd numeric,value_local numeric,currency text,uv_usd numeric,uv_local numeric,n bigint,data_source text,matched_usd numeric,matched_tonnes numeric) LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$
+ SELECT CASE p_group WHEN 'month' THEN to_char(o.period,'YYYY-MM') WHEN 'year' THEN to_char(o.period,'YYYY') WHEN 'destination' THEN o.destination_iso WHEN 'hs' THEN o.national_code ELSE 'total' END,
+ o.exporter_country,sum(o.quantity_tonnes),sum(o.export_value_usd),sum(o.export_value_local),min(o.currency),
+ sum(o.export_value_usd) FILTER(WHERE o.quantity_tonnes > 0) / nullif(sum(o.quantity_tonnes) FILTER(WHERE o.quantity_tonnes > 0 AND o.export_value_usd IS NOT NULL),0),
+ sum(o.export_value_local) FILTER(WHERE o.quantity_tonnes > 0) / nullif(sum(o.quantity_tonnes) FILTER(WHERE o.quantity_tonnes > 0 AND o.export_value_local IS NOT NULL),0), count(*), string_agg(DISTINCT o.data_source,' + ' ORDER BY o.data_source),
+ sum(o.export_value_usd) FILTER(WHERE o.quantity_tonnes > 0 AND o.export_value_usd IS NOT NULL),sum(o.quantity_tonnes) FILTER(WHERE o.quantity_tonnes > 0 AND o.export_value_usd IS NOT NULL)
+ FROM public.export_observations o WHERE o.family=p_family AND o.exporter_country=p_exporter AND o.period BETWEEN p_from AND p_to AND (p_dest='all' OR (p_dest='EU27' AND o.eu_member) OR o.destination_iso=p_dest) AND (p_hs='all' OR (p_family='goes' AND substring(o.national_code,1,6)=p_hs) OR (p_family='laminations' AND o.national_code=p_hs)) AND ((p_port='all' AND (p_family='laminations' OR o.port_code='all')) OR (p_port<>'all' AND o.port_code=p_port)) GROUP BY 1,2 ORDER BY 1,2
+$$;
+REVOKE ALL ON FUNCTION public.export_intelligence_agg_v2(text,text,date,date,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.export_intelligence_agg_v2(text,text,date,date,text,text,text,text) TO anon,authenticated,service_role;
+COMMENT ON FUNCTION public.export_intelligence_agg(text,text,date,date,text,text,text,text) IS 'DEPRECATED: use export_intelligence_agg_v2 to preserve matched USD and mass during reaggregation.';

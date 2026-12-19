@@ -21,3 +21,9 @@
 - [x] Extract and check official Swiss-Impex imports for tariff 8504.9000, January 2022–October 2026.
 - [x] Add the tab with origin selector, views, KPIs, chart and table.
 - [x] Verify tests and the page in the browser.
+
+# Copied export overview tabs
+- [x] Copy Japan, China GOES, and China Laminations & Cores overview designs into this project without changing import pages.
+- [x] Add isolated published-only export storage and database aggregates.
+- [ ] Verify export calculations, navigation, filters, and empty-data messaging.
+- [ ] Transfer stored export figures — waiting for CSV exports from Go Steel Export Compass.

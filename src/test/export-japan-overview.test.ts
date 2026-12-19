@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import type { AggRow } from "@/lib/exports/filters";
+import { JAPAN_OVERVIEW_SCOPE, japanSeries, japanStats, japanTotal } from "@/components/exports/japan-overview";
+
+const row = (grp: string, tonnes: number | null, usd: number | null, exporter = "JP"): AggRow => ({ grp, exporter, tonnes, value_usd: usd, uv_usd: tonnes != null && tonnes > 0 && usd != null ? usd / tonnes : null, value_local: null, currency: "USD", uv_local: null, n: 1 });
+
+describe("Japan export overview", () => {
+  it("always requests Japan and excludes Korea from totals", () => {
+    expect(JAPAN_OVERVIEW_SCOPE).toEqual({ exp: "JP", forceExp: "JP" });
+    expect(japanTotal([row("2020-01", 10, 20000), row("2020-01", 90, 90000, "KR")])).toEqual({ tonnes: 10, usd: 20000, uv: 2000 });
+  });
+  it("uses mass-weighted USD per tonne rather than a simple average", () => {
+    expect(japanTotal([row("2020-01", 10, 10000), row("2020-02", 30, 90000)]).uv).toBe(2500);
+  });
+  it("compares the same YTD months and exact prior month/year", () => {
+    const stats = japanStats([row("2020-01", 10, 10000), row("2020-02", 20, 20000), row("2020-03", 100, 100000), row("2021-01", 20, 20000), row("2021-02", 40, 40000)], "2021-02");
+    expect(stats.ytd).toBe(60);
+    expect(stats.ytdChange).toBe(100);
+    expect(stats.mom).toBe(100);
+    expect(stats.yoy).toBe(100);
+  });
+  it("keeps absent observations null instead of zero", () => {
+    expect(japanStats([row("2020-01", 10, 10000)], "2020-02").tonnes).toBeNull();
+    expect(japanTotal([]).uv).toBeNull();
+  });
+  it("starts at January 2020, shows annual monthly averages and monthly observations separately", () => {
+    const series = japanSeries([row("2020-01", 10, 10000), row("2020-02", 30, 90000)], "2020-01", "2020-02");
+    expect(series.map((p) => p.tonnes)).toEqual([20, 10, 30]);
+    expect(series[0]).toMatchObject({ kind: "year", total: 40, months: 2, uv: 2500 });
+  });
+  it("does not average incomplete years as though absent months were zero", () => {
+    const series = japanSeries([row("2020-01", 10, 10000)], "2020-01", "2020-02");
+    expect(series[0]?.tonnes).toBeNull();
+    expect(series.at(-1)?.tonnes).toBeNull();
+  });
+});

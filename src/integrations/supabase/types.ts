@@ -301,6 +301,64 @@ export type Database = {
           },
         ]
       }
+      export_observations: {
+        Row: {
+          currency: string
+          data_source: string
+          destination_iso: string
+          destination_name: string
+          eu_member: boolean
+          export_value_local: number | null
+          export_value_usd: number | null
+          exporter_country: string
+          family: string
+          id: string
+          is_public: boolean
+          national_code: string
+          period: string
+          port_code: string
+          port_name: string
+          quantity_tonnes: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          currency?: string
+          data_source: string
+          destination_iso: string
+          destination_name: string
+          eu_member?: boolean
+          export_value_local?: number | null
+          export_value_usd?: number | null
+          exporter_country: string
+          family: string
+          id?: string
+          is_public?: boolean
+          national_code: string
+          period: string
+          port_code?: string
+          port_name?: string
+          quantity_tonnes?: number | null
+        }
+        Update: {
+          currency?: string
+          data_source?: string
+          destination_iso?: string
+          destination_name?: string
+          eu_member?: boolean
+          export_value_local?: number | null
+          export_value_usd?: number | null
+          exporter_country?: string
+          family?: string
+          id?: string
+          is_public?: boolean
+          national_code?: string
+          period?: string
+          port_code?: string
+          port_name?: string
+          quantity_tonnes?: number | null
+        }
+        Relationships: []
+      }
       monthly_import_summary: {
         Row: {
           cn_codes_reported: number
@@ -790,7 +848,60 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      export_intelligence_agg: {
+        Args: {
+          p_dest: string
+          p_exporter: string
+          p_family: string
+          p_from: string
+          p_group: string
+          p_hs: string
+          p_port: string
+          p_to: string
+        }
+        Returns: {
+          currency: string
+          data_source: string
+          exporter: string
+          grp: string
+          n: number
+          tonnes: number
+          uv_local: number
+          uv_usd: number
+          value_local: number
+          value_usd: number
+        }[]
+      }
+      export_intelligence_agg_v2: {
+        Args: {
+          p_dest: string
+          p_exporter: string
+          p_family: string
+          p_from: string
+          p_group: string
+          p_hs: string
+          p_port: string
+          p_to: string
+        }
+        Returns: {
+          currency: string
+          data_source: string
+          exporter: string
+          grp: string
+          matched_tonnes: number
+          matched_usd: number
+          n: number
+          tonnes: number
+          uv_local: number
+          uv_usd: number
+          value_local: number
+          value_usd: number
+        }[]
+      }
+      export_intelligence_meta: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
