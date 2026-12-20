@@ -22,7 +22,12 @@ export function japanTotal(rows: AggRow[] | undefined) {
     if (row.exporter !== "JP") continue;
     if (row.tonnes != null) tonnes = (tonnes ?? 0) + row.tonnes;
     if (row.value_usd != null) usd = (usd ?? 0) + row.value_usd;
-    if (row.uv_usd != null && row.tonnes != null && row.tonnes > 0) {
+    if (row.matched_tonnes !== undefined) {
+      if (row.matched_tonnes != null && row.matched_tonnes > 0 && row.matched_usd != null) {
+        weightedValue += row.matched_usd;
+        weightedTonnes += row.matched_tonnes;
+      }
+    } else if (row.uv_usd != null && row.tonnes != null && row.tonnes > 0) {
       weightedValue += row.uv_usd * row.tonnes;
       weightedTonnes += row.tonnes;
     }

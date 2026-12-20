@@ -25,5 +25,5 @@
 # Copied export overview tabs
 - [x] Copy Japan, China GOES, and China Laminations & Cores overview designs into this project without changing import pages.
 - [x] Add isolated published-only export storage and database aggregates.
-- [ ] Verify export calculations, navigation, filters, and empty-data messaging.
+- [x] Verify export calculations, navigation, filters, and empty-data messaging.
 - [ ] Transfer stored export figures — waiting for CSV exports from Go Steel Export Compass.

@@ -22,8 +22,8 @@ export const getExportMeta=createServerFn({method:'GET'}).handler(async ():Promi
 const inputSchema=z.object({family:z.enum(['goes','laminations']),exp:z.enum(['JP','CN']),from:z.string(),to:z.string(),dest:z.string().max(20),hs:z.string().max(20),port:z.string().max(200),group:z.enum(['month','year','destination','hs','total'])});
 export const getExportAgg=createServerFn({method:'GET'}).inputValidator((d)=>inputSchema.parse(d)).handler(async ({data}):Promise<AggRow[]>=>{
   const date=(s:string,end:boolean)=> /^\d{4}-(0[1-9]|1[0-2])$/.test(s)?`${s}-01`:end?'2100-12-01':'2020-01-01';
-  const {data:rows,error}=await publicClient().rpc('export_intelligence_agg',{p_family:data.family,p_exporter:data.exp,p_from:date(data.from,false),p_to:date(data.to,true),p_dest:data.dest,p_hs:data.hs,p_port:data.port,p_group:data.group});
+  const {data:rows,error}=await publicClient().rpc('export_intelligence_agg_v2',{p_family:data.family,p_exporter:data.exp,p_from:date(data.from,false),p_to:date(data.to,true),p_dest:data.dest,p_hs:data.hs,p_port:data.port,p_group:data.group});
   if(error) throw new Error('Unable to load export statistics');
   const number=(v:unknown)=>v==null?null:Number(v);
-  return (rows??[]).map(r=>({grp:r.grp,exporter:r.exporter,tonnes:number(r.tonnes),value_usd:number(r.value_usd),value_local:number(r.value_local),currency:r.currency,uv_usd:number(r.uv_usd),uv_local:number(r.uv_local),n:Number(r.n),data_source:r.data_source}));
+  return (rows??[]).map(r=>({grp:r.grp,exporter:r.exporter,tonnes:number(r.tonnes),value_usd:number(r.value_usd),value_local:number(r.value_local),currency:r.currency,uv_usd:number(r.uv_usd),uv_local:number(r.uv_local),n:Number(r.n),matched_usd:number(r.matched_usd),matched_tonnes:number(r.matched_tonnes),data_source:r.data_source}));
 });

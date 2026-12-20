@@ -12,6 +12,12 @@ describe("China export overview", () => {
   it("uses mass-weighted USD per tonne rather than a simple average", () => {
     expect(chinaTotal([row("2020-01", 10, 10000), row("2020-02", 30, 90000)]).uv).toBe(2500);
   });
+  it("reaggregates only the tonnes matched to USD while retaining total volume", () => {
+    const january = {...row("2026-01", 100, 10000), uv_usd:1000, matched_usd:10000, matched_tonnes:10};
+    const february = {...row("2026-02", 10, 30000), matched_usd:30000, matched_tonnes:10};
+    expect(chinaTotal([january, february])).toEqual({tonnes:110,usd:40000,uv:2000});
+    expect(chinaTotal([{...january, matched_usd:null, matched_tonnes:null}]).uv).toBeNull();
+  });
   it("compares the same YTD months and exact prior month/year", () => {
     const stats = chinaStats([row("2020-01", 10, 10000), row("2020-02", 20, 20000), row("2020-03", 100, 100000), row("2021-01", 20, 20000), row("2021-02", 40, 40000)], "2021-02");
     expect(stats.ytd).toBe(60);
