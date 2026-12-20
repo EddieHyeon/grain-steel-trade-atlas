@@ -1,3 +1,4 @@
+import { JapanCustomsRefresh } from "./JapanCustomsRefresh";
 import { CountryFlag } from "@/components/goes/CountryFlag";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -58,7 +59,7 @@ export function JapanOverview() {
     <div className="min-w-0 overflow-x-clip">
       <PageHeader title="Japan Export Overview" subtitle="Japan’s exports of grain-oriented electrical steel (HS 722511 + 722611) to worldwide destinations · Japan Customs trade statistics (customs.go.jp, via e-Stat), converted from JPY to USD." />
       <FilterBar hideExporter forceExporter="JP" showPort />
-      {!latest && <p role="note" className="mb-4 rounded-md border bg-muted/40 p-3 text-sm">Copied from Go Steel Export Compass. Stored export figures have not been transferred. To populate this page, export its records as CSV from that project and upload them here. Export values remain in USD, as in the original.</p>}
+      <JapanCustomsRefresh />
       {error ? <div role="alert" className="border-y py-6 text-sm text-destructive">Unable to load Japan’s export statistics. Please reload to retry.</div> : loading ? <Skeleton className="h-96 w-full" /> : !end || !month.data?.some((r) => r.exporter === "JP") ? <EmptyState message="No stored Japanese export observations match this selection." /> : (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">

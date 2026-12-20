@@ -26,4 +26,5 @@
 - [x] Copy Japan, China GOES, and China Laminations & Cores overview designs into this project without changing import pages.
 - [x] Add isolated published-only export storage and database aggregates.
 - [x] Verify export calculations, navigation, filters, and empty-data messaging.
-- [ ] Transfer stored export figures — waiting for CSV exports from Go Steel Export Compass.
+- [ ] Load Japanese export figures from official Japan Customs statistics.
+- [ ] Load China GOES and laminations export figures — waiting for the user’s uploads.

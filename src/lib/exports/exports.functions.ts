@@ -27,3 +27,8 @@ export const getExportAgg=createServerFn({method:'GET'}).inputValidator((d)=>inp
   const number=(v:unknown)=>v==null?null:Number(v);
   return (rows??[]).map(r=>({grp:r.grp,exporter:r.exporter,tonnes:number(r.tonnes),value_usd:number(r.value_usd),value_local:number(r.value_local),currency:r.currency,uv_usd:number(r.uv_usd),uv_local:number(r.uv_local),n:Number(r.n),matched_usd:number(r.matched_usd),matched_tonnes:number(r.matched_tonnes),data_source:r.data_source}));
 });
+
+// Bounded official refresh: the caller selects only a verified release year, never URLs, rows or values.
+export const refreshJapanCustomsYear=createServerFn({method:'POST'})
+ .inputValidator((d)=>z.object({year:z.number().int().min(2020).max(2026)}).parse(d))
+ .handler(async ({data})=>{const {refreshJapanCustoms}=await import('./japan-customs.server');return refreshJapanCustoms(data.year);});
