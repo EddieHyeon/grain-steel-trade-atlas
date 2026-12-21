@@ -93,7 +93,7 @@ export function JapanOverview() {
               </ComposedChart>
             </ResponsiveContainer>
             </div></div>
-            <p className="mt-3 text-[11px] text-muted-foreground">Source: Japan Customs, Trade Statistics of Japan (9-digit codes 7225.11-000 + 7226.11-000) · Exports only · JPY converted at Federal Reserve monthly average JPY/USD · CY / CY YTD bar heights and labels show monthly-average quantity (period total ÷ months); individual months show reported quantity. Calendar-year monthly averages followed by the latest 13 months. Incomplete-period averages are withheld. Customs unit values are not sales prices.</p>
+            <p className="mt-3 text-[11px] text-muted-foreground">Source: Japan Customs, Trade Statistics of Japan (9-digit codes 7225.11-000 + 7226.11-000) · Exports only · JPY converted using monthly ECB JPY/EUR and USD/EUR cross rates · CY / CY YTD bar heights and labels show monthly-average quantity (period total ÷ months); individual months show reported quantity. Calendar-year monthly averages followed by the latest 13 months. Incomplete-period averages are withheld. Customs unit values are not sales prices.</p>
           </section>
           <section aria-labelledby="japan-major-destinations" className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 id="japan-major-destinations" className="text-base font-semibold text-primary">Major export destinations</h2>{filters.dest !== "all" && <Button variant="outline" size="sm" onClick={() => selectDestination("all")}>All destinations</Button>}</div>
@@ -111,7 +111,7 @@ export function JapanOverview() {
                 </TableBody>
               </Table>
               <div className="flex items-center justify-between gap-2 border-t px-4 py-2 text-xs text-muted-foreground"><span>{allRows.length} destinations · page {activePage + 1} / {pages}</span><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label="Previous destinations" disabled={activePage === 0} onClick={() => changePage(activePage - 1)}><ChevronLeft className="size-4" /></Button><Button variant="ghost" size="icon" aria-label="Next destinations" disabled={activePage >= pages - 1} onClick={() => changePage(activePage + 1)}><ChevronRight className="size-4" /></Button></div></div>
-              <p className="border-t px-4 py-2 text-[11px] text-muted-foreground">— = no observation reported; not treated as zero. Destinations ranked by YTD volume. Share is based on the selected reporting month and destination scope. Port = Japan Customs office of export declaration.</p>
+              <p className="border-t px-4 py-2 text-[11px] text-muted-foreground">— = no observation reported; not treated as zero. Destinations ranked by YTD volume. Share is based on the selected reporting month and destination scope. This national release includes all ports; port-specific observations are not included.</p>
             </div>
           </section>
         </div>

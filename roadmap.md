@@ -28,3 +28,5 @@
 - [x] Verify export calculations, navigation, filters, and empty-data messaging.
 - [ ] Load Japanese export figures from official Japan Customs statistics.
 - [ ] Load China GOES and laminations export figures — waiting for the user’s uploads.
+
+- [x] Confirm whether a Japan API key is saved; official CSV retrieval works without a key.
