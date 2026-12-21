@@ -26,7 +26,7 @@
 - [x] Copy Japan, China GOES, and China Laminations & Cores overview designs into this project without changing import pages.
 - [x] Add isolated published-only export storage and database aggregates.
 - [x] Verify export calculations, navigation, filters, and empty-data messaging.
-- [ ] Load Japanese export figures from official Japan Customs statistics.
+- [x] Load and verify 3,038 Japanese export observations from official Japan Customs statistics, January 2020–October 2026.
 - [ ] Load China GOES and laminations export figures — waiting for the user’s uploads.
 
 - [x] Confirm whether a Japan API key is saved; official CSV retrieval works without a key.

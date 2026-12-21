@@ -47,3 +47,5 @@ use the editor.
 - **Query SSR hydration:** Dehydrate and hydrate each request's QueryClient through the router so loader-prefetched observations match the first browser render.
 
 - **Export intelligence isolation:** Keep copied Japan/China export UI and calculations in `src/components/exports/` and `src/lib/exports/`; use published-only `export_observations` and security-invoker aggregates, preserving USD and customs source scope without mixing exports into Eurostat imports. Source-project private records require a user-provided export, never cross-project credentials.
+
+- **Japan Customs release boundary:** Keep reconciled official Japan export releases in published-only Cloud storage tables, loading one verified year per invocation; preserve native JPY and matched monthly ECB cross-rate USD values so slow external downloads do not block dashboard loading.
