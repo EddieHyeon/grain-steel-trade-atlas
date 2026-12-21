@@ -359,6 +359,34 @@ export type Database = {
         }
         Relationships: []
       }
+      japan_customs_releases: {
+        Row: {
+          is_public: boolean
+          months: number
+          observations: NonNullable<Json>
+          source_updated: string
+          source_url: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          is_public?: boolean
+          months: number
+          observations: NonNullable<Json>
+          source_updated: string
+          source_url: string
+          year: number
+        }
+        Update: {
+          is_public?: boolean
+          months?: number
+          observations?: NonNullable<Json>
+          source_updated?: string
+          source_url?: string
+          year?: number
+        }
+        Relationships: []
+      }
       monthly_import_summary: {
         Row: {
           cn_codes_reported: number
