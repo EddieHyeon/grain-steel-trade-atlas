@@ -26,11 +26,11 @@ export function LamFilterBar({ latest, ports }: { latest: string; ports: Array<{
         <Input type="month" className="h-8 w-36 text-xs" value={f.to} placeholder={latest ?? ""} onChange={(e) => set({ to: e.target.value })} />
       </Field>
       {(
-        <Field label="Port (China)">
+        <Field label="Exporter location (China)">
           <Select value={f.port ?? "all"} onValueChange={(v) => set({ port: v })}>
-            <SelectTrigger className="h-8 w-52 text-xs" aria-label="Port (China)"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-52 text-xs" aria-label="Exporter location (China)"><SelectValue /></SelectTrigger>
             <SelectContent className="max-h-80">
-              <SelectItem value="all">All ports</SelectItem>
+              <SelectItem value="all">All exporter locations</SelectItem>
               {ports.map((p) => <SelectItem key={p.name} value={p.name}>{p.name}</SelectItem>)}
             </SelectContent>
           </Select>

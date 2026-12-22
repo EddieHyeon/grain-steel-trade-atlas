@@ -30,7 +30,7 @@ export function ChinaOverview() {
   const [pageScope, setPageScope] = useState("");
   const scopeKey = `${filters.from}-${end}-${filters.dest}-${filters.hs}-${filters.port}`;
   const names = Object.fromEntries((meta.data?.countries ?? []).map((c) => [c.iso2, c.country_name]));
-  const scope = filters.dest === "all" ? "All worldwide destinations" : filters.dest === "EU27" ? "EU-27" : names[filters.dest] ?? filters.dest;
+  const scope = filters.dest === "all" ? "All uploaded destinations" : filters.dest === "EU27" ? "EU-27" : names[filters.dest] ?? filters.dest;
   const product = filters.hs === "all" ? "HS 722511 + 722611" : `HS ${filters.hs}`;
   const stats = chinaStats(month.data, end);
   const series = end ? chinaSeries(month.data, filters.from, end) : [];
@@ -53,12 +53,12 @@ export function ChinaOverview() {
 
   return (
     <div className="min-w-0 overflow-x-clip">
-      <PageHeader title="China Export Overview" subtitle="China’s worldwide GOES exports (HS 722511 + 722611) · 海关统计数据查询平台 uploads · USD. Customs files may cover Ordinary Trade only; see the source scope below." />
+      <PageHeader title="China Export Overview" subtitle="China GOES exports (HS 722511 + 722611) · China Customs uploads · USD · Ordinary Trade only · Uploaded destination coverage." />
       <FilterBar hideExporter forceExporter="CN" />
       {!latest && <p role="note" className="mb-4 rounded-md border bg-muted/40 p-3 text-sm">Copied from Go Steel Export Compass. China export figures are awaiting your upload. Upload the official China Customs export files in this project’s chat to populate this page. Export values remain in USD, as in the original.</p>}
       {error ? <div role="alert" className="border-y py-6 text-sm text-destructive">Unable to load China’s export statistics. Please reload to retry.</div> : loading ? <Skeleton className="h-96 w-full" /> : !end || !month.data?.some((r) => r.exporter === "CN") ? <EmptyState message="No stored Chinese export observations match this selection." /> : (
         <div className="space-y-6">
-          <p role="note" className="rounded-md border bg-muted/40 p-3 text-sm">Source and coverage: {sourceLabels || "Unavailable"}. Ordinary Trade (一般贸易) excludes other customs regimes and is not an all-regime national total. Earlier UN Comtrade history covers all regimes; comparisons across the source switch are not like-for-like.</p>
+          <p role="note" className="rounded-md border bg-muted/40 p-3 text-sm">Source and coverage: {sourceLabels || "Unavailable"}. Ordinary Trade (一般贸易) excludes other customs regimes and is not an all-regime national total. All displayed history comes from your China Customs uploads; UN Comtrade is not used on this tab. Reporting dates come from the rows inside each file, not its filename. The 2020–2024 files contain only 13–22 destinations per year, compared with 69 in 2025 and 78 in 2026. Earlier totals are limited uploaded coverage, not verified worldwide totals; comparisons across these coverage changes are not like-for-like.</p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <Kpi label="Latest reporting month" value={monthLabel(end)} sub={`Latest available: ${monthLabel(latest)}`} />
             <Kpi label={`China exports · ${monthLabel(end)}`} value={fmtT(stats.tonnes)} sub={`m/m ${fmtPct(stats.mom)} · y/y ${fmtPct(stats.yoy)}`} />
@@ -90,7 +90,7 @@ export function ChinaOverview() {
               </ComposedChart>
             </ResponsiveContainer>
             </div></div>
-            <p className="mt-3 text-[11px] text-muted-foreground">Source for this selection: {sourceLabels || "Unavailable"} · HS 722511 + 722611 · Exports only · Reported USD. Customs uploads replace each included month; un-replaced history retains its original UN Comtrade source. CY / CY YTD bar heights and labels show monthly-average quantity (period total ÷ months); individual months show reported quantity. Calendar-year monthly averages followed by the latest 13 months. Incomplete-period averages are withheld. Trade unit values are not sales prices.</p>
+            <p className="mt-3 text-[11px] text-muted-foreground">Source for this selection: {sourceLabels || "Unavailable"} · {product} · Exports only · Reported USD. Uploaded exporter locations are aggregated once across destinations and product codes; laminations & cores statistics are unchanged. CY / CY YTD bar heights and labels show monthly-average quantity (period total ÷ months); individual months show reported quantity. Calendar-year monthly averages followed by the latest 13 months. Incomplete-period averages are withheld. Trade unit values are not sales prices.</p>
           </section>
           <section aria-labelledby="china-major-destinations" className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 id="china-major-destinations" className="text-base font-semibold text-primary">Major export destinations</h2>{filters.dest !== "all" && <Button variant="outline" size="sm" onClick={() => selectDestination("all")}>All destinations</Button>}</div>

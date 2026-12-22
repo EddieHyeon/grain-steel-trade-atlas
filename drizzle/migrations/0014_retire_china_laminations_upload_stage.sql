@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.china_laminations_upload_stage IS 'DEPRECATED: completed verified one-off China laminations upload, 2026-12-22; published records are in export_observations. Private staging retained for provenance.';

@@ -14,6 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
+      china_goes_upload_stage: {
+        Row: {
+          currency: string
+          data_source: string
+          destination_iso: string
+          destination_name: string
+          eu_member: boolean
+          export_value_usd: number | null
+          exporter_country: string
+          family: string
+          is_public: boolean
+          national_code: string
+          period: string
+          port_code: string
+          port_name: string
+          quantity_tonnes: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          currency: string
+          data_source: string
+          destination_iso: string
+          destination_name: string
+          eu_member: boolean
+          export_value_usd?: number | null
+          exporter_country: string
+          family: string
+          is_public: boolean
+          national_code: string
+          period: string
+          port_code: string
+          port_name: string
+          quantity_tonnes?: number | null
+        }
+        Update: {
+          currency?: string
+          data_source?: string
+          destination_iso?: string
+          destination_name?: string
+          eu_member?: boolean
+          export_value_usd?: number | null
+          exporter_country?: string
+          family?: string
+          is_public?: boolean
+          national_code?: string
+          period?: string
+          port_code?: string
+          port_name?: string
+          quantity_tonnes?: number | null
+        }
+        Relationships: []
+      }
+      china_laminations_upload_stage: {
+        Row: {
+          currency: string
+          data_source: string
+          destination_iso: string
+          destination_name: string
+          eu_member: boolean
+          export_value_usd: number | null
+          exporter_country: string
+          family: string
+          is_public: boolean
+          national_code: string
+          period: string
+          port_code: string
+          port_name: string
+          quantity_tonnes: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          currency: string
+          data_source: string
+          destination_iso: string
+          destination_name: string
+          eu_member: boolean
+          export_value_usd?: number | null
+          exporter_country: string
+          family: string
+          is_public: boolean
+          national_code: string
+          period: string
+          port_code: string
+          port_name: string
+          quantity_tonnes?: number | null
+        }
+        Update: {
+          currency?: string
+          data_source?: string
+          destination_iso?: string
+          destination_name?: string
+          eu_member?: boolean
+          export_value_usd?: number | null
+          exporter_country?: string
+          family?: string
+          is_public?: boolean
+          national_code?: string
+          period?: string
+          port_code?: string
+          port_name?: string
+          quantity_tonnes?: number | null
+        }
+        Relationships: []
+      }
       country_reference: {
         Row: {
           adjective: string | null

@@ -27,6 +27,8 @@
 - [x] Add isolated published-only export storage and database aggregates.
 - [x] Verify export calculations, navigation, filters, and empty-data messaging.
 - [x] Load and verify 3,038 Japanese export observations from official Japan Customs statistics, January 2020–October 2026.
-- [ ] Load China GOES and laminations export figures — waiting for the user’s uploads.
+- [ ] Load and verify the seven supplied China GOES export files, January 2020–October 2026.
+- [ ] Complete worldwide China GOES coverage for 2020–2024 — waiting for unrestricted destination uploads from the user.
+- [x] Load and verify the seven China laminations and cores uploads, January 2020–October 2026.
 
 - [x] Confirm whether a Japan API key is saved; official CSV retrieval works without a key.

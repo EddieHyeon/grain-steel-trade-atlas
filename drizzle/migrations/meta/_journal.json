@@ -92,6 +92,27 @@
       "when": 1797835107083,
       "tag": "0012_store_verified_japan_customs_releases",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797921262303,
+      "tag": "0013_stage_china_laminations_upload",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797921360369,
+      "tag": "0014_retire_china_laminations_upload_stage",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797921412737,
+      "tag": "0015_stage_china_goes_upload",
+      "breakpoints": true
     }
   ]
 }

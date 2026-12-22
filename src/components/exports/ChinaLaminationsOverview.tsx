@@ -54,12 +54,12 @@ export function ChinaLaminationsOverview() {
 
   return (
     <div className="min-w-0 overflow-x-clip">
-      <PageHeader title="China Laminations & Cores Export Overview" subtitle="China’s worldwide laminations & cores exports (Commodity codes 85049011 + 85049019) · 海关统计数据查询平台 uploads · USD. Customs files may cover Ordinary Trade only; see the source scope below." />
+      <PageHeader title="China Laminations & Cores Export Overview" subtitle="China’s worldwide laminations & cores exports (Commodity codes 85049011 + 85049019) · China Customs uploads · USD · Ordinary Trade only." />
       <LamFilterBar latest={latest} ports={ports.data?.ports ?? []} />
       {!latest && <p role="note" className="mb-4 rounded-md border bg-muted/40 p-3 text-sm">Copied from Go Steel Export Compass. China export figures are awaiting your upload. Upload the official China Customs export files in this project’s chat to populate this page. Export values remain in USD, as in the original.</p>}
       {error ? <div role="alert" className="border-y py-6 text-sm text-destructive">Unable to load China’s export statistics. Please reload to retry.</div> : loading ? <Skeleton className="h-96 w-full" /> : !end || !month.data?.some((r) => r.exporter === "CN") ? <EmptyState message="No stored laminations & cores exports match this selection. Export the stored China laminations figures from Go Steel Export Compass and upload the CSV in this project’s chat." /> : (
         <div className="space-y-6">
-          <p role="note" className="rounded-md border bg-muted/40 p-3 text-sm">Source and coverage: {sourceLabels || "Unavailable"}. Ordinary Trade (一般贸易) excludes other customs regimes and is not an all-regime national total. Port / customs district details come only from uploaded files. Customs uploads only; UN Comtrade is not used on this tab.</p>
+          <p role="note" className="rounded-md border bg-muted/40 p-3 text-sm">Source and coverage: {sourceLabels || "Unavailable"}. Ordinary Trade (一般贸易) excludes other customs regimes and is not an all-regime national total. Locations identify exporters’ provinces or municipalities, not ports or customs districts. Customs uploads only; UN Comtrade is not used on this tab.</p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <Kpi label="Latest reporting month" value={monthLabel(end)} sub={`Latest available: ${monthLabel(latest)}`} />
             <Kpi label={`China exports · ${monthLabel(end)}`} value={fmtT(stats.tonnes)} sub={`m/m ${fmtPct(stats.mom)} · y/y ${fmtPct(stats.yoy)}`} />
@@ -68,7 +68,7 @@ export function ChinaLaminationsOverview() {
             <Kpi label={`Export value · ${monthLabel(end)}`} value={fmtUsd(stats.usd)} sub="USD · reported export value" />
           </div>
           <section className="min-w-0 border-y bg-card px-3 py-6 sm:px-6" aria-labelledby="china-lam-chart">
-            <p className="text-xs uppercase text-muted-foreground">Laminations & cores export · {product} · China{filters.port !== "all" ? ` via ${filters.port}` : ""} → {scope}</p>
+            <p className="text-xs uppercase text-muted-foreground">Laminations & cores export · {product} · China{filters.port !== "all" ? ` · exporters in ${filters.port}` : ""} → {scope}</p>
             <h2 id="china-lam-chart" className="mt-1 text-lg font-semibold text-primary">China exported {fmtT(stats.tonnes)} in {monthLabel(end)} · y/y {fmtPct(stats.yoy)}</h2>
             <div className="overflow-x-auto"><div className="min-w-[1100px]">
             <ResponsiveContainer width="100%" height={340}>
@@ -91,7 +91,7 @@ export function ChinaLaminationsOverview() {
               </ComposedChart>
             </ResponsiveContainer>
             </div></div>
-            <p className="mt-3 text-[11px] text-muted-foreground">Source for this selection: {sourceLabels || "Unavailable"} · Commodity codes 85049011 + 85049019 · Exports only · Reported USD. Customs uploads replace each included laminations & cores month only; GOES statistics are unchanged. CY / CY YTD bar heights and labels show monthly-average quantity (period total ÷ months); individual months show reported quantity. Calendar-year monthly averages followed by the latest 13 months. Incomplete-period averages are withheld. Trade unit values are not sales prices.</p>
+            <p className="mt-3 text-[11px] text-muted-foreground">Source for this selection: {sourceLabels || "Unavailable"} · {product} · Exports only · Reported USD. GOES statistics are unchanged. CY / CY YTD bar heights and labels show monthly-average quantity (period total ÷ months); individual months show reported quantity. Calendar-year monthly averages followed by the latest 13 months. Incomplete-period averages are withheld. Trade unit values are not sales prices.</p>
           </section>
           <section aria-labelledby="china-lam-destinations" className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 id="china-lam-destinations" className="text-base font-semibold text-primary">Major export destinations</h2>{filters.dest !== "all" && <Button variant="outline" size="sm" onClick={() => selectDestination("all")}>All destinations</Button>}</div>
