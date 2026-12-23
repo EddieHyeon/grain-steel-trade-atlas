@@ -113,6 +113,13 @@
       "when": 1797921412737,
       "tag": "0015_stage_china_goes_upload",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798007042062,
+      "tag": "0016_retire_china_goes_upload_stage",
+      "breakpoints": true
     }
   ]
 }
